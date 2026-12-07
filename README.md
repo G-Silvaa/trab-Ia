@@ -24,6 +24,5 @@ As figuras são salvas em `figuras/`.
 
 ## Equipe
 
-- [Nome 1]
-- [Nome 2]
-- [Nome 3]
+- José Genilton
+- Aglis Silva

@@ -1,7 +1,7 @@
 # K-Médias: Agrupamento Não Supervisionado
 
-**Disciplina:** [Disciplina] · **Professor:** Amauri
-**Equipe:** [Nome 1], [Nome 2], [Nome 3]
+**Disciplina:** Inteligência Artificial · **Professor:** Amauri
+**Equipe:** José Genilton e Aglis Silva
 **Data da apresentação:** 18 de dezembro de 2026
 
 ---
