@@ -1,0 +1,14 @@
+<section id="resumo" class="dark">
+<div class="head">
+<p class="eyebrow">RESUMO</p>
+<h2>O que levar desta apresentação</h2>
+</div>
+<ol class="list in" style="--i:1;color:#F7F7F2;font-size:44px;gap:28px">
+<li>Agrupa dados <b>sem rótulos</b> em K grupos.</li>
+<li>Alterna dois passos: <b>atribuir</b> e <b>atualizar</b>.</li>
+<li>Minimiza a inércia e converge para um <b>mínimo local</b>.</li>
+<li>Use <b>K-means++</b> e escolha K com cotovelo ou silhueta.</li>
+<li>Rápido, O(n · K · d · t), mas só acha grupos “redondos”.</li>
+</ol>
+<aside>[Pessoa 3] Recapitular os cinco pontos. Sobre a complexidade: cada iteração calcula a distância de n pontos a K centroides em d dimensões, então custa n vezes K vezes d, e isso se repete t vezes. É linear no número de pontos, por isso escala bem para bases grandes.</aside>
+</section>

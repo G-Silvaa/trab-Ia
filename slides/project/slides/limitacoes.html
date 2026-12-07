@@ -1,0 +1,14 @@
+<section id="limitacoes">
+<div class="head">
+<p class="eyebrow">QUESTÕES PRÁTICAS</p>
+<h2>Onde o K-Médias falha</h2>
+</div>
+<div class="fig in" style="--i:1;align-self:center"><img src="/_blob/7422fee020e63800689a70930aa8300e" alt="Três exemplos em que o K-Médias erra: duas luas entrelaçadas são cortadas por uma linha reta; dois anéis concêntricos são divididos ao meio em vez de separados em interno e externo; três grupos alongados são misturados entre si." style="width:1168px;height:400px"></div>
+<div class="cards c4">
+<div class="card tight in" style="--i:2"><p class="body">Precisa definir <b>K</b> antes</p></div>
+<div class="card tight in" style="--i:3"><p class="body">Só acha grupos <b>“redondos”</b></p></div>
+<div class="card tight in" style="--i:4"><p class="body">Sensível a <b>outliers</b></p></div>
+<div class="card tight in" style="--i:5"><p class="body">Sensível à <b>escala</b>: normalizar</p></div>
+</div>
+<aside>[Pessoa 2] Como cada ponto vai para o centroide mais próximo, a fronteira entre dois grupos é sempre uma reta. Por isso ele corta as luas e os anéis no lugar errado e mistura grupos alongados. Outliers puxam a média e deslocam o centroide. E como usa distância, uma variável medida em milhares domina outra medida em unidades: sempre normalizar os dados antes, por exemplo com StandardScaler.</aside>
+</section>

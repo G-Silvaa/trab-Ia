@@ -1,0 +1,12 @@
+<section id="escolha-k">
+<div class="head">
+<p class="eyebrow">QUESTÕES PRÁTICAS</p>
+<h2>Como escolher o K?</h2>
+</div>
+<div class="fig in" style="--i:1;align-self:center"><img src="/_blob/eda13bdc161246731e459c5019f0e5a1" alt="Três painéis: os dados com quatro grupos; o gráfico do método do cotovelo, em que a inércia cai muito até K igual a 4 e depois quase não muda; e o gráfico do coeficiente de silhueta, com o valor máximo em K igual a 4." style="width:1284px;height:460px"></div>
+<div class="cards c2 in" style="--i:2">
+<p class="body"><b>Cotovelo:</b> o ponto em que a inércia para de cair rápido.</p>
+<p class="body"><b>Silhueta:</b> vai de −1 a 1; quanto maior, mais bem separados os grupos.</p>
+</div>
+<aside>[Pessoa 2] A inércia sempre diminui quando aumentamos K; com K igual ao número de pontos ela chega a zero. Por isso não dá para só escolher a menor inércia. No método do cotovelo procuramos o ponto em que aumentar K deixa de ajudar muito: aqui, K = 4. A silhueta compara, para cada ponto, a distância média ao próprio grupo com a distância ao grupo vizinho mais próximo. Perto de 1 é bem agrupado; perto de 0, na fronteira; negativo, provavelmente no grupo errado. Os dois métodos concordam em K = 4, que é o número real de grupos.</aside>
+</section>

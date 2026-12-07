@@ -1,0 +1,24 @@
+<section id="alternativas">
+<div class="head">
+<p class="eyebrow">QUESTÕES PRÁTICAS</p>
+<h2>Alternativas para esses casos</h2>
+</div>
+<div class="row">
+<div class="col grow">
+<div class="block in" style="--i:1">
+<h3>DBSCAN</h3>
+<p class="body">Agrupa por densidade: acha grupos de qualquer formato, não precisa de K e marca outliers como ruído.</p>
+</div>
+<div class="block in" style="--i:2">
+<h3>GMM (mistura de gaussianas)</h3>
+<p class="body">Cada grupo é uma elipse, e cada ponto tem uma probabilidade de pertencer a cada grupo.</p>
+</div>
+<div class="block in" style="--i:3">
+<h3>Quando ficar com o K-Médias</h3>
+<p class="body">Muitos dados, grupos compactos e necessidade de rapidez.</p>
+</div>
+</div>
+<div class="fig in" style="--i:1"><img src="/_blob/04d7a1adef4ef02951c62733339b9145" alt="Quatro painéis. Nas luas, o K-Médias erra e o DBSCAN separa as duas luas corretamente. Nos grupos alongados, o K-Médias erra e o GMM separa os três grupos corretamente." style="width:698px;height:600px"></div>
+</div>
+<aside>[Pessoa 2] O DBSCAN junta pontos que estão em regiões densas, então segue o formato das luas. O GMM modela cada grupo como uma gaussiana com formato de elipse, então lida com grupos alongados; o K-Médias pode ser visto como um caso particular do GMM com grupos redondos e iguais. Mas o K-Médias continua muito usado porque é simples e rápido. Passo para a [Pessoa 3], que mostra uma aplicação.</aside>
+</section>

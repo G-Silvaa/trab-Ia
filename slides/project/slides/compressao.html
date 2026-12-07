@@ -1,0 +1,22 @@
+<section id="compressao">
+<div class="head">
+<p class="eyebrow">APLICAÇÃO</p>
+<h2>Comprimindo uma imagem com K-Médias</h2>
+</div>
+<div class="fig in" style="--i:1;align-self:center"><img src="/_blob/8f06b80ae1657dfb01c6eb3f236ed6b9" alt="Uma foto de um templo com 96.615 cores e a mesma foto reduzida a 2, 8 e 16 cores pelo K-Médias. Com 16 cores a foto continua bem reconhecível." style="width:1240px;height:240px"></div>
+<div class="cards c3">
+<div class="card tight in" style="--i:2">
+<p class="num">1</p>
+<p class="body">Cada pixel vira um ponto no espaço <b>(R, G, B)</b>.</p>
+</div>
+<div class="card tight in" style="--i:3">
+<p class="num">2</p>
+<p class="body">O K-Médias encontra as <b>K cores</b> principais.</p>
+</div>
+<div class="card tight hl in" style="--i:4">
+<p class="num">3</p>
+<p class="body">Cada pixel recebe a cor do seu centroide: <b>96.615 → 16 cores</b>.</p>
+</div>
+</div>
+<aside>[Pessoa 3] Uma aplicação bem visual. Cada pixel tem três valores, vermelho, verde e azul, então é um ponto em 3 dimensões. Rodamos o K-Médias sobre esses pontos: os K centroides são as K cores que melhor representam a foto. Depois trocamos cada pixel pela cor do seu centroide. Com 16 cores, a foto ainda é reconhecível, e cada pixel pode ser guardado com só 4 bits em vez de 24. Isso se chama quantização de cores.</aside>
+</section>

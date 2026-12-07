@@ -1,0 +1,30 @@
+<section id="matematica">
+<div class="head">
+<p class="eyebrow">COMO FUNCIONA</p>
+<h2>O que o algoritmo minimiza</h2>
+</div>
+<div class="card in" style="--i:1;padding:32px 40px">
+<div class="math">
+<p class="big">J =</p>
+<div class="sigma"><p class="sym">Σ</p><p class="sub">k = 1 … K</p></div>
+<div class="sigma"><p class="sym">Σ</p><p class="sub">x ∈ Cₖ</p></div>
+<p class="big">‖x − μₖ‖²</p>
+</div>
+</div>
+<div class="cards c3">
+<div class="card in" style="--i:2">
+<h3>O que mede</h3>
+<p class="body">A soma das distâncias ao quadrado de cada ponto até o seu centroide. É a <b>inércia</b>.</p>
+<p class="small">μₖ = centroide do grupo k · Cₖ = pontos do grupo k</p>
+</div>
+<div class="card in" style="--i:3">
+<h3>Por que converge</h3>
+<p class="body">Nenhum dos dois passos aumenta J, e o número de agrupamentos possíveis é finito.</p>
+</div>
+<div class="card hl in" style="--i:4">
+<h3>O porém</h3>
+<p class="body">Converge para um <b>mínimo local</b>: não há garantia de achar o melhor agrupamento.</p>
+</div>
+</div>
+<aside>[Pessoa 2] Formalmente, o K-Médias minimiza J, a soma das distâncias ao quadrado de cada ponto ao centroide do seu grupo, chamada de inércia ou WCSS. Quanto menor, mais compactos os grupos. Por que sempre para: o passo de atribuir só pode diminuir J, porque cada ponto vai para o centroide mais perto; o passo de atualizar também, porque a média é o ponto que minimiza a soma das distâncias ao quadrado. Como J nunca aumenta e há um número finito de formas de dividir os pontos, uma hora para. O porém: para num mínimo local. Encontrar o mínimo global é um problema NP-difícil.</aside>
+</section>
