@@ -323,6 +323,62 @@ def fig_compressao(caminho=None):
     salvar(fig, "slide12_compressao.png")
 
 
+# ---------------------------------------------------------------------------
+# Exemplo feito "na mão": 8 pontos, K = 3, distância euclidiana
+# ---------------------------------------------------------------------------
+PONTOS_EXEMPLO = np.array([[2, 10], [2, 5], [8, 4], [5, 8], [7, 5], [6, 4], [1, 2], [4, 9]], dtype=float)
+CENTROIDES_EXEMPLO = [[2, 10], [5, 8], [1, 2]]  # sorteados: P1, P4 e P7
+
+
+def _plano(ax):
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 11)
+    ax.set_xticks(range(0, 11))
+    ax.set_yticks(range(0, 12))
+    ax.grid(True, color="#e5e7eb", lw=1)
+    ax.set_axisbelow(True)
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
+    ax.set_aspect("equal")
+
+
+def _rotular(ax, deslocamento=(0.25, 0.25)):
+    for i, (x, y) in enumerate(PONTOS_EXEMPLO):
+        ax.annotate(f"P{i + 1}", (x, y), xytext=(x + deslocamento[0], y + deslocamento[1]),
+                    fontsize=12, fontweight="bold", color="#374151")
+
+
+def fig_exemplo_manual():
+    X = PONTOS_EXEMPLO
+    hist = kmeans_com_historico(X, CENTROIDES_EXEMPLO)
+
+    # Início: pontos cinza e os 3 centroides sorteados
+    fig, ax = plt.subplots(figsize=(6.2, 6.6))
+    _plano(ax)
+    ax.scatter(X[:, 0], X[:, 1], c="#6b7280", s=90, zorder=3)
+    c0 = np.array(CENTROIDES_EXEMPLO)
+    ax.scatter(*c0.T, c=CORES[:3], marker="X", s=420, edgecolors="black", linewidths=1.8, zorder=4)
+    for k, (x, y) in enumerate(c0):
+        ax.annotate(f"C{k + 1}", (x, y), xytext=(x - 0.95, y - 0.75), fontsize=13,
+                    fontweight="bold", color=CORES[k])
+    _rotular(ax)
+    ax.set_title("Início: 8 pontos e 3 centroides sorteados")
+    salvar(fig, "exemplo_inicio.png")
+
+    # Final: clusters coloridos, centroides na média e o caminho percorrido
+    centroides, rotulos = hist[-1]
+    fig, ax = plt.subplots(figsize=(6.2, 6.6))
+    _plano(ax)
+    ax.scatter(X[:, 0], X[:, 1], c=cores_de(rotulos), s=90, zorder=3)
+    trilha = np.array([h[0] for h in hist])
+    for k in range(3):
+        ax.plot(trilha[:, k, 0], trilha[:, k, 1], "--", color=CORES[k], lw=1.5, alpha=0.8, zorder=2)
+    ax.scatter(*centroides.T, c=CORES[:3], marker="X", s=420, edgecolors="black", linewidths=1.8, zorder=4)
+    _rotular(ax)
+    ax.set_title(f"Final: convergiu na iteração {len(hist)}")
+    salvar(fig, "exemplo_final.png")
+
+
 if __name__ == "__main__":
     foto = sys.argv[1] if len(sys.argv) > 1 else None
     print(f"Gerando figuras em {SAIDA}/")
@@ -334,4 +390,5 @@ if __name__ == "__main__":
     fig_limitacoes()
     fig_alternativas()
     fig_compressao(foto)
+    fig_exemplo_manual()
     print("Pronto!")

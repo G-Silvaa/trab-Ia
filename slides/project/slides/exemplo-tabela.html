@@ -1,0 +1,27 @@
+<section id="exemplo-tabela">
+<div class="head">
+<p class="eyebrow">EXEMPLO NA MÃO · ITERAÇÃO 1</p>
+<h2>Atribuir: distância até cada centroide</h2>
+</div>
+<div class="row" style="align-items:flex-start">
+<table class="in" style="--i:1;width:1000px;font-size:28px;color:#14213D">
+<tr><th>Ponto</th><th style="text-align:center">x</th><th style="text-align:center">y</th><th style="text-align:right">DC1</th><th style="text-align:right">DC2</th><th style="text-align:right">DC3</th><th style="text-align:center">Grupo</th></tr>
+<tr><td>P1</td><td style="text-align:center">2</td><td style="text-align:center">10</td><td style="text-align:right">0,00</td><td style="text-align:right">3,61</td><td style="text-align:right">8,06</td><td style="text-align:center">1</td></tr>
+<tr><td>P2</td><td>2</td><td>5</td><td>5,00</td><td>4,24</td><td>3,16</td><td>3</td></tr>
+<tr><td>P3</td><td>8</td><td>4</td><td>8,49</td><td>5,00</td><td>7,28</td><td>2</td></tr>
+<tr><td>P4</td><td>5</td><td>8</td><td>3,61</td><td>0,00</td><td>7,21</td><td>2</td></tr>
+<tr><td>P5</td><td>7</td><td>5</td><td>7,07</td><td>3,61</td><td>6,71</td><td>2</td></tr>
+<tr><td>P6</td><td>6</td><td>4</td><td>7,21</td><td>4,12</td><td>5,39</td><td>2</td></tr>
+<tr><td>P7</td><td>1</td><td>2</td><td>8,06</td><td>7,21</td><td>0,00</td><td>3</td></tr>
+<tr><td>P8</td><td>4</td><td>9</td><td>2,24</td><td>1,41</td><td>7,62</td><td>2</td></tr>
+</table>
+<div class="col grow">
+<div class="card in" style="--i:2;padding:32px">
+<p class="small"><b>Exemplo:</b> P3 (8, 4) até C1 (2, 10)</p>
+<p class="body" style="color:#14213D;font-family:'Times New Roman',Georgia,serif">√( (8 − 2)² + (4 − 10)² )<br>= √( 36 + 36 )<br>= √72 ≈ <b>8,49</b></p>
+</div>
+<p class="body in" style="--i:3"><b>Grupo</b> = o centroide com a <b>menor</b> distância.</p>
+</div>
+</div>
+<aside>José Genilton: Para cada ponto calculamos a distância até os três centroides. Exemplo do P3, que é (8, 4), até o C1, que é (2, 10): oito menos dois é seis, quatro menos dez é menos seis; seis ao quadrado é 36, menos seis ao quadrado também é 36; somando dá 72, e a raiz de 72 é cerca de 8,49. O P3 fica com o C2, porque 5,00 é a menor das três distâncias. Os zeros aparecem porque os centroides foram sorteados em cima de P1, P4 e P7.</aside>
+</section>

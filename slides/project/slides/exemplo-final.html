@@ -1,0 +1,28 @@
+<section id="exemplo-final">
+<div class="head">
+<p class="eyebrow">EXEMPLO NA MÃO</p>
+<h2>Atualizar e repetir até parar</h2>
+</div>
+<div class="row" style="align-items:flex-start">
+<div class="col grow" style="gap:24px">
+<div class="card in" style="--i:1;padding:28px 32px;gap:8px">
+<p class="small"><b>Atualizar:</b> C2 vira a média de P3, P4, P5, P6, P8</p>
+<p class="body" style="color:#14213D">x = (8+5+7+6+4) ÷ 5 = 6 · y = (4+8+5+4+9) ÷ 5 = 6 → <b>(6, 6)</b></p>
+</div>
+<table class="in" style="--i:2;font-size:24px;color:#14213D">
+<tr><th style="width:22%">Iteração</th><th>O que mudou</th></tr>
+<tr><td>2</td><td>P8 passa para o grupo 1</td></tr>
+<tr><td>3</td><td>P4 passa para o grupo 1</td></tr>
+<tr><td>4</td><td>Nenhum ponto muda: fim</td></tr>
+</table>
+<table class="in" style="--i:3;font-size:24px;color:#14213D">
+<tr><th style="width:22%">Grupo</th><th>Pontos</th><th>Centroide final</th></tr>
+<tr><td>1</td><td>P1, P4, P8</td><td>(3,67; 9)</td></tr>
+<tr><td>2</td><td>P3, P5, P6</td><td>(7; 4,33)</td></tr>
+<tr><td>3</td><td>P2, P7</td><td>(1,5; 3,5)</td></tr>
+</table>
+</div>
+<div class="fig in" style="--i:1"><img src="/_blob/4bb03ae28c47ebba98a2a80f6c060384" alt="Resultado final no plano cartesiano: grupo 1 em azul com P1, P4 e P8; grupo 2 em vermelho com P3, P5 e P6; grupo 3 em verde com P2 e P7. Linhas tracejadas mostram o caminho de cada centroide desde a posição sorteada até a média final." style="width:537px;height:590px"></div>
+</div>
+<aside>José Genilton: Depois de atribuir, atualizamos cada centroide para a média dos pontos do seu grupo. O C2, por exemplo, tinha cinco pontos: a média dos x dá 6 e a média dos y dá 6, então ele vai para (6, 6). Repetimos: na iteração 2 o P8 muda para o grupo 1, na iteração 3 o P4 também muda, e na iteração 4 ninguém muda, então o algoritmo para. No gráfico, as linhas tracejadas mostram o caminho de cada centroide. Aqui passo para Aglis Silva, que vai explicar por que o algoritmo sempre para e como escolher melhor os centroides iniciais.</aside>
+</section>
