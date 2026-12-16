@@ -4,9 +4,13 @@ Apresentação sobre o algoritmo **K-Médias (K-Means)** para a nota 4 da discip
 
 ## Slides
 
-[![Capa dos slides: K-Médias, agrupamento não supervisionado](figuras/slides_capa.png)](slides.pdf)
+📄 **[Ver a apresentação em PDF](slides-caneta.pdf)** (18 páginas; abre no navegador e dá para baixar)
 
-📄 **[Ver os slides em PDF](slides.pdf)** (15 páginas; abre no navegador e dá para baixar)
+## Simulador
+
+[`site/index.html`](site/index.html) mostra o K-Médias passo a passo: dá para escolher quantos pontos e quantos clusters. É só baixar o arquivo e abrir no navegador.
+
+![Tela do simulador](slides-caneta/simulador.png)
 
 ## Conteúdo
 
@@ -15,8 +19,11 @@ Apresentação sobre o algoritmo **K-Médias (K-Means)** para a nota 4 da discip
 | [`relatorio.md`](relatorio.md) | Relatório curto sobre o tema |
 | [`gerar_figuras.py`](gerar_figuras.py) | Script que gera todas as figuras da apresentação e do relatório |
 | [`figuras/`](figuras/) | Figuras geradas (PNG e GIF) |
-| [`slides/`](slides/) | Código-fonte dos slides (HTML/CSS) |
-| [`slides.pdf`](slides.pdf) | Slides exportados em PDF |
+| [`slides-caneta.pdf`](slides-caneta.pdf) | Apresentação em PDF |
+| [`slides-caneta/`](slides-caneta/) | Código-fonte da apresentação e o script que a gera |
+| [`site/`](site/) | Simulador interativo do K-Médias |
+| [`slides/`](slides/) | Código-fonte da primeira versão dos slides |
+| [`slides.pdf`](slides.pdf) | Primeira versão dos slides em PDF |
 
 ## Como gerar as figuras
 
