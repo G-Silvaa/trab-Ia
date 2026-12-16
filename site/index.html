@@ -18,7 +18,7 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 'Nunito Sans',Arial,sans-serif;overflow-x:clip;padding-bottom:110px}
 header{background:var(--top);color:#fff;text-align:center;padding:14px 16px}
 header h1{margin:0;font-size:22px;font-weight:800}
-main{--w:min(100%,728px,max(300px,calc(100svh - 475px)));max-width:960px;margin:0 auto;padding:16px 16px 24px;display:flex;flex-direction:column;gap:14px}
+main{--w:min(100%,728px,max(300px,calc(100svh - 475px)));max-width:1120px;margin:0 auto;padding:16px 16px 24px;display:flex;flex-direction:column;gap:14px}
 .cfg{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center}
 label{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:15px;font-weight:600}
 select,input,.sm{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;cursor:pointer}
@@ -232,7 +232,7 @@ function side(s){
 function go(t){const n=Math.max(0,Math.min(steps.length-1,t));const back=n<i;i=n;render(back)}
 function stopAuto(){if(timer){clearInterval(timer);timer=null}$('auto').setAttribute('aria-pressed','false')}
 function setIni(){
-  const o=st.ex&&!st.mix?[['ex','Como no vídeo (P1, P4, P7)'],['pts','Pontos sorteados'],['kpp','K-means++']]:[['pos','Posições aleatórias'],['pts','Pontos sorteados'],['kpp','K-means++']];
+  const o=st.ex&&!st.mix?[['ex','P1, P4 e P7'],['pts','Pontos sorteados'],['kpp','K-means++']]:[['pos','Posições aleatórias'],['pts','Pontos sorteados'],['kpp','K-means++']];
   if(!o.some(x=>x[0]===st.ini))st.ini=o[0][0];
   $('ini').innerHTML=o.map(x=>`<option value="${x[0]}"${x[0]===st.ini?' selected':''}>${x[1]}</option>`).join('');
 }
