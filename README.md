@@ -4,7 +4,7 @@ Apresentação sobre o algoritmo **K-Médias (K-Means)** para a nota 4 da discip
 
 ## Slides
 
-📄 **[Ver a apresentação em PDF](slides-caneta.pdf)** (18 páginas; abre no navegador e dá para baixar)
+📄 **[Ver a apresentação em PDF](slides-caneta.pdf)** (20 páginas; abre no navegador e dá para baixar)
 
 ## Simulador
 

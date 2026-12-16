@@ -1,4 +1,4 @@
-"""Gera os slides no estilo caneta/tablet. Uso: python gerar_slides.py Caveat.ttf [url_da_imagem]"""
+"""Gera os slides no estilo caneta/tablet. Uso: python gerar_slides.py Caveat.ttf [url_simulador url_foto_original url_foto_16_cores]"""
 import json, math, random, sys
 from pathlib import Path
 from fontTools.ttLib import TTFont
@@ -9,6 +9,7 @@ from fontTools.pens.transformPen import TransformPen
 random.seed(7)
 OUT = Path(__file__).parent / "project"
 IMG = sys.argv[2] if len(sys.argv) > 2 else "simulador.png"
+FOTO1, FOTO2 = sys.argv[3:5] if len(sys.argv) > 4 else ("foto_original.png", "foto_16_cores.png")
 font = instantiateVariableFont(TTFont(sys.argv[1]), {"wght": 600})
 GS, CMAP, UPM = font.getGlyphSet(), font.getBestCmap(), font["head"].unitsPerEm
 INK, AZ, VM, VD = "#1F2A44", "#2456C9", "#C8322B", "#2E7D32"
@@ -474,6 +475,47 @@ slide("resumo", f'''{titulo("Resumo")}
 <p class="peq" style="position:absolute;left:128px;top:800px;width:1664px;font-size:24px"><b>Referências:</b> Lloyd, S. Least squares quantization in PCM. IEEE Trans. Information Theory, 1982. · Arthur, D.; Vassilvitskii, S. k-means++: the advantages of careful seeding. SODA, 2007. · Documentação do scikit-learn: Clustering.</p>''',
 "Resumindo: o K-Médias junta dados parecidos sem ninguém dar a resposta antes. Ele mede a distância, vai para a média e repete até ninguém mudar de grupo. O K-means++ melhora o começo. O cotovelo e a silhueta ajudam a escolher o K. E é preciso cuidado com grupos não redondos, outliers e escalas diferentes. Obrigado! Alguma pergunta?")
 
+# abertura: o que e / fechamento: onde se usa
+def nuvem(cx, cy, n, rx, ry):
+    return [(cx+rx*math.sqrt((i+2)/(n+1))*math.cos(i*2.4)+random.uniform(-5, 5), cy+ry*math.sqrt((i+2)/(n+1))*math.sin(i*2.4)+random.uniform(-5, 5)) for i in range(n)]
+def eixo2(w, h, nx="", ny=""):
+    g = risco(40, h-50, 40, 16) + risco(28, 36, 40, 14) + risco(52, 36, 40, 14) + risco(32, h-58, w-30, h-58) + risco(w-48, h-70, w-28, h-58) + risco(w-48, h-46, w-28, h-58)
+    return g + (txt(w-30, h-10, nx, 42, anc="end") if nx else "") + (txt(62, 42, ny, 42) if ny else "")
+gps = [nuvem(190, 130, 9, 85, 65), nuvem(470, 150, 9, 85, 65), nuvem(330, 288, 9, 85, 55)]
+antes = eixo2(640, 440) + "".join(bola(*p, 12, "#7A8499") for v in gps for p in v)
+depois = eixo2(640, 440)
+for v, cor in zip(gps, COR):
+    c = md(v); depois += "".join(bola(*p, 12, cor) for p in v) + xis(*c, cor, 19) + volta(*c, 116, 84, cor, 4.5)
+ponte = risco(10, 60, 180, 60, INK, 7) + risco(150, 34, 182, 60, INK, 7) + risco(150, 86, 182, 60, INK, 7)
+slide("oque", f'''{titulo("O que é o K-Médias?")}
+<p class="sub" style="position:absolute;left:128px;top:214px;width:1664px">Um algoritmo que junta dados parecidos em <span style="color:{LAT}">K grupos</span>.</p>
+<p class="corpo" style="position:absolute;left:128px;top:306px;width:640px"><b>Antes:</b> só os dados, sem rótulo</p>
+<p class="corpo" style="position:absolute;left:1120px;top:306px;width:670px"><b>Depois:</b> 3 grupos (X = centroide)</p>
+{svg(640, 440, antes, "Pontos cinza sem rótulo", "left:128px;top:356px")}
+{svg(200, 120, ponte, "Seta do antes para o depois", "left:842px;top:500px")}
+<p class="sub" style="position:absolute;left:822px;top:438px;width:240px;text-align:center">K = 3</p>
+{svg(640, 440, depois, "Os mesmos pontos em três grupos, azul, vermelho e verde, cada um com seu centroide", "left:1120px;top:356px")}
+<p class="corpo" style="position:absolute;left:128px;top:820px;width:1664px"><b style="color:{VD}">Aprendizado não supervisionado:</b> ninguém diz a resposta certa antes.<br><b>K</b> é quantos grupos queremos. <b>Médias</b>, porque o centro de cada grupo é a média dos seus pontos.</p>''',
+"O K-Médias, ou K-Means, junta dados parecidos em grupos, que chamamos de clusters. À esquerda temos só os pontos: ninguém disse a qual grupo cada um pertence. Por isso é aprendizado não supervisionado. Se tivéssemos exemplos com a resposta certa, como e-mails já marcados como spam, seria supervisionado. O K é o número de grupos, e quem escolhe somos nós. O nome Médias vem do centroide, o centro do grupo, que é a média dos pontos dele. Cuidado para não confundir com o KNN, que é supervisionado.")
+
+cl = [nuvem(170, 420, 9, 75, 55), nuvem(560, 400, 9, 85, 55), nuvem(520, 150, 8, 85, 60)]
+gc, gt = eixo2(780, 560, "visitas por mês", "gasto"), ["", ""]
+for v, cor, n, dx, dy in zip(cl, COR, ("vem pouco, gasta pouco", "vem muito, gasta pouco", "vem muito, gasta muito"), (-30, 0, 0), (-86, -86, 108)):
+    c = md(v); gc += "".join(bola(*p, 11, cor) for p in v) + xis(*c, cor, 17); gt[cor == VD] += txt(c[0]+(40 if cor == VM else 0) if dx == 0 else 60, c[1]+dy, n, 42, cor, "middle" if dx == 0 else "start")
+slide("usos", f'''{titulo("Onde se usa?")}
+<h3 style="position:absolute;left:128px;top:228px;width:780px;color:{AZ}">Separar clientes por perfil</h3>
+{svg(780, 560, gc, "Exemplo de clientes em três grupos: vem pouco e gasta pouco; vem muito e gasta pouco; vem muito e gasta muito", "left:128px;top:300px")}
+{"".join(svg(780, 560, t, "Nomes dos grupos", "left:128px;top:300px") for t in gt)}
+<p class="corpo" style="position:absolute;left:128px;top:872px;width:800px">A loja faz uma oferta para cada grupo.</p>
+<h3 style="position:absolute;left:980px;top:228px;width:812px;color:{VM}">Diminuir as cores de uma imagem</h3>
+<img src="{FOTO1}" alt="Foto original de um templo chinês à beira de um lago" width="396" height="263" style="position:absolute;left:980px;top:322px;width:396px;height:263px;object-fit:cover">
+<img src="{FOTO2}" alt="A mesma foto com só 16 cores, ainda reconhecível" width="396" height="263" style="position:absolute;left:1396px;top:322px;width:396px;height:263px;object-fit:cover">
+<p class="sub" style="position:absolute;left:980px;top:600px;width:396px;text-align:center">96.615 cores</p>
+<p class="sub" style="position:absolute;left:1396px;top:600px;width:396px;text-align:center;color:{VM}">K = 16 cores</p>
+<p class="corpo" style="position:absolute;left:980px;top:706px;width:812px">Cada pixel é um ponto: vermelho, verde e azul. O algoritmo acha as 16 cores centrais, e cada pixel recebe a cor do seu centroide.</p>
+<p class="corpo" style="position:absolute;left:980px;top:872px;width:812px">De 24 bits para 4 bits por pixel.</p>''',
+"Dois exemplos de uso. O primeiro é separar clientes: a loja sabe quantas vezes cada um vem e quanto gasta, mas ninguém deu um nome aos perfis. O K-Médias acha os grupos e a loja faz uma oferta para cada um. Esse desenho é só uma ilustração. O segundo fizemos de verdade: comprimir uma imagem. Cada pixel tem três números, vermelho, verde e azul, então é um ponto em três dimensões. Com K igual a 16, os 16 centroides viram as 16 cores da imagem. Saímos de 96.615 cores para 16, e a foto continua reconhecível. Para 16 cores bastam 4 bits por pixel, em vez de 24, mais a lista das 16 cores.")
+
 (OUT / "deck.css").write_text(f'''section {{ padding: 128px; background: #FDFDFB; color: {INK}; font-family: 'Nunito Sans', Arial, sans-serif; }}
 h1, h2, h3, .sub, .mao {{ font-family: 'Caveat', 'Brush Script MT', cursive; }}
 h1 {{ font-size: 190px; font-weight: 700; line-height: 1; }}
@@ -486,7 +528,7 @@ h3 {{ font-size: 56px; font-weight: 700; line-height: 1.1; }}
 .cab {{ font-size: 32px; font-weight: 600; line-height: 60px; }}
 .cel {{ font-family: 'Caveat', 'Brush Script MT', cursive; font-size: 46px; font-weight: 600; line-height: 60px; }}
 ''')
-ids = ["capa", "simulador", "plano", "distancias", "tabela", "media", "recalcula", "media2", "recalcula2", "media3", "recalcula3", "sorteio", "kmeanspp", "kmeanspp2", "resultado", "escolhak", "limites", "resumo"]
+ids = ["capa", "oque", "simulador", "plano", "distancias", "tabela", "media", "recalcula", "media2", "recalcula2", "media3", "recalcula3", "sorteio", "kmeanspp", "kmeanspp2", "resultado", "escolhak", "limites", "usos", "resumo"]
 (OUT / "deck.json").write_text(json.dumps({"v":5,"attachments":{},"createdOnFiles":{"v":1,"at":"2026-12-16T16:11:18Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},"title":"K-Médias na caneta","order":ids,"cover":"capa",
- "sections":{"s1":{"description":"Abertura e demonstração no simulador.","start":"capa"},"s2":{"before":None,"description":"Exemplo feito à mão com 8 pontos e 3 centroides.","start":"plano"},"s3":{"description":"K-means++: como começar com centroides melhores.","start":"sorteio"},"s4":{"description":"Escolha do K, limites e fechamento.","start":"escolhak"}},
+ "sections":{"s1":{"description":"O que é o K-Médias e demonstração no simulador.","start":"capa"},"s2":{"before":None,"description":"Exemplo feito à mão com 8 pontos e 3 centroides.","start":"plano"},"s3":{"description":"K-means++: como começar com centroides melhores.","start":"sorteio"},"s4":{"description":"Escolha do K, limites, usos e fechamento.","start":"escolhak"}},
  "faces":{"caveat":{"family":"Caveat","href":"https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap"},"nunito-sans":{"family":"Nunito Sans","href":"https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap"}},"designSystems":[]}, ensure_ascii=False))
