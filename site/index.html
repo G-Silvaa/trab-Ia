@@ -19,7 +19,7 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 'Nunito Sans',Arial,sans-serif;overflow-x:clip;padding-bottom:110px}
 header{background:var(--top);color:#fff;text-align:center;padding:14px 16px}
 header h1{margin:0;font-size:22px;font-weight:800}
-main{--w:min(100%,max(300px,calc(100svh - 430px)));max-width:760px;margin:0 auto;padding:16px 16px 24px;display:flex;flex-direction:column;gap:14px}
+main{--w:min(100%,max(300px,calc(100svh - 475px)));max-width:760px;margin:0 auto;padding:16px 16px 24px;display:flex;flex-direction:column;gap:14px}
 .cfg{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center}
 label{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:15px;font-weight:600}
 select,.sm{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;cursor:pointer}
@@ -61,7 +61,7 @@ button:focus-visible,select:focus-visible,tr:focus-visible{outline:3px solid #F5
 <header><h1>K-Médias passo a passo</h1></header>
 <main>
 <div class="cfg">
-<label for="n">Pontos <select id="n"><option value="ex">8 (exemplo)</option><option>30</option><option selected>60</option><option>90</option><option>150</option></select></label>
+<label for="n">Pontos <select id="n"><option value="ex">8 (exemplo)</option><option value="mix">8 (aleatórios)</option><option>30</option><option selected>60</option><option>90</option><option>150</option></select></label>
 <label for="k">Clusters <select id="k"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
 <label for="ini">Centros iniciais <select id="ini"></select></label>
 <button class="sm" id="shuf">Embaralhar</button>
@@ -92,7 +92,7 @@ const xy=p=>`(${num(p[0])}; ${num(p[1])})`;
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let D=10,P=[],steps=[],i=0,sel=0,cur=null,anim=0,timer=null,showDet=false;
-const st={ex:false,n:60,k:3,ini:'pos'};
+const st={ex:false,mix:false,n:60,k:3,ini:'pos'};
 const sx=x=>M+x*(S-2*M)/D, sy=y=>S-M-y*(S-2*M)/D;
 
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
@@ -102,6 +102,10 @@ function makePoints(){
   while(cs.length<st.k&&t<800){t++;const c=[1.8+Math.random()*6.4,1.8+Math.random()*6.4];if(cs.every(d=>dist(c,d)>3.4-st.k*.15))cs.push(c)}
   while(cs.length<st.k)cs.push([1+Math.random()*8,1+Math.random()*8]);
   P=Array.from({length:st.n},(_,j)=>{const c=cs[j%cs.length];return[Math.round(clamp(c[0]+gauss()*.95,.2,9.8)*10)/10,Math.round(clamp(c[1]+gauss()*.95,.2,9.8)*10)/10]});
+}
+function makeEight(){
+  P=[];
+  while(P.length<8){const p=[1+Math.floor(Math.random()*10),1+Math.floor(Math.random()*10)];if(!P.some(q=>dist(p,q)<1.5))P.push(p)}
 }
 function initC(){
   if(st.ini==='ex')return{C:[0,3,6].map(j=>P[j].slice()),idx:[0,3,6]};
@@ -124,7 +128,7 @@ function build(){
   const K=st.k,ini=initC();
   steps=[];
   if(st.ex){
-    steps.push({ph:'dados',t:'Estes são os 8 pontos do exemplo das contas. Vamos separá-los em 3 clusters.'});
+    steps.push({ph:'dados',t:st.mix?`Estes são 8 pontos aleatórios. Vamos separá-los em ${K} clusters.`:'Estes são os 8 pontos do exemplo das contas. Vamos separá-los em 3 clusters.'});
   }else{
     steps.push({ph:'dados',t:'Clusterização é uma operação em que, dado um grupo de dados, separamos os pontos em grupos de itens parecidos.'});
     steps.push({ph:'dados',t:`Desta vez, usaremos ${K} clusters.`});
@@ -210,13 +214,14 @@ function detail(s){
 function go(t){const n=Math.max(0,Math.min(steps.length-1,t));const back=n<i;i=n;render(back)}
 function stopAuto(){if(timer){clearInterval(timer);timer=null}$('auto').setAttribute('aria-pressed','false')}
 function setIni(){
-  const o=st.ex?[['ex','Como no vídeo (P1, P4, P7)'],['pts','Pontos sorteados'],['kpp','K-means++']]:[['pos','Posições aleatórias'],['pts','Pontos sorteados'],['kpp','K-means++']];
+  const o=st.ex&&!st.mix?[['ex','Como no vídeo (P1, P4, P7)'],['pts','Pontos sorteados'],['kpp','K-means++']]:[['pos','Posições aleatórias'],['pts','Pontos sorteados'],['kpp','K-means++']];
   if(!o.some(x=>x[0]===st.ini))st.ini=o[0][0];
   $('ini').innerHTML=o.map(x=>`<option value="${x[0]}"${x[0]===st.ini?' selected':''}>${x[1]}</option>`).join('');
 }
 function load(){
-  const v=$('n').value;st.ex=v==='ex';
-  if(st.ex){D=11;P=EX.map(p=>p.slice());st.k=3;$('k').value='3';$('k').disabled=true}
+  const v=$('n').value;st.mix=v==='mix';st.ex=v==='ex'||st.mix;
+  if(st.mix){D=11;st.k=+$('k').value;$('k').disabled=false;makeEight()}
+  else if(st.ex){D=11;P=EX.map(p=>p.slice());st.k=3;$('k').value='3';$('k').disabled=true}
   else{D=10;st.n=+v;st.k=+$('k').value;$('k').disabled=false;makePoints()}
   setIni();build();
 }
@@ -225,7 +230,7 @@ $('bV').onclick=()=>{stopAuto();go(i-1)};
 $('bR').onclick=()=>{stopAuto();go(0)};
 $('n').onchange=load;$('k').onchange=load;
 $('ini').onchange=()=>{st.ini=$('ini').value;build()};
-$('shuf').onclick=()=>{if(!st.ex)makePoints();build()};
+$('shuf').onclick=()=>{if($('n').value==='ex')$('n').value='mix';load()};
 $('auto').onclick=()=>{if(timer){stopAuto();return}if(i===steps.length-1)go(0);$('auto').setAttribute('aria-pressed','true');timer=setInterval(()=>{if(i>=steps.length-1){stopAuto();return}go(i+1)},1500)};
 $('tog').onclick=()=>{showDet=!showDet;$('det').hidden=!showDet;$('tog').textContent=showDet?'Esconder contas':'Mostrar contas';$('tog').setAttribute('aria-expanded',showDet);render(true)};
 const pick=j=>{sel=j;if(!showDet){$('tog').click();return}render(true)};
