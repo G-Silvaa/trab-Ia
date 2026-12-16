@@ -289,6 +289,87 @@ slide_tabela(2, "recalcula2", "Recalculamos de novo. Desta vez quem muda é o P4
 slide_media(2, "media3", "Agora o C1 é a média de P1, P4 e P8: (3,67; 9). O C2 ficou com P3, P5 e P6: (7; 4,33). O C3 continua igual. O 3,67 e o 4,33 são arredondados, porque 11 dividido por 3 e 13 dividido por 3 não dão exato.")
 slide_tabela(3, "recalcula3", "Recalculamos mais uma vez e nenhum ponto trocou de grupo. Se ninguém troca, as médias também não mudam, então não adianta continuar: o algoritmo convergiu. Foram 4 iterações. Grupos finais: C1 com P1, P4 e P8; C2 com P3, P5 e P6; C3 com P2 e P7.")
 
+# 12 a 14: K-means++, com os mesmos 8 pontos
+from itertools import combinations
+def roda(ini):
+    c, k, n = [tuple(map(float, P[i])) for i in ini], None, 0
+    while True:
+        n += 1; novo = [min(range(3), key=lambda j: math.dist(p, c[j])) for p in P]
+        if novo == k: return {"c": c, "k": k, "n": n, "J": sum(math.dist(p, c[j])**2 for p, j in zip(P, k))}
+        k = novo; c = [tuple(sum(P[i][e] for i in range(8) if k[i] == j)/k.count(j) for e in (0, 1)) for j in range(3)]
+def d2(esc): return [min((P[i][0]-P[j][0])**2 + (P[i][1]-P[j][1])**2 for j in esc) for i in range(8)]
+otimo = min(roda(t)["J"] for t in combinations(range(8), 3))
+bom = lambda t: roda(t)["J"] < otimo + 1e-6
+comum = sum(map(bom, combinations(range(8), 3))) / 56
+pp = sum(d2([a])[b]/sum(d2([a]))/8 * d2([a, b])[c]/sum(d2([a, b])) for a in range(8) for b in range(8) if b != a for c in range(8) if c not in (a, b) and bom((a, b, c)))
+
+def plano2(ini, q):
+    e = 43; mx, my = lambda v: 30+v*e, lambda v: 486-v*e
+    g = risco(30, 494, 30, 14, w=4) + risco(22, 486, 500, 486, w=4)
+    for p, k in zip(P, q["k"]):
+        if math.dist(p, q["c"][k]) > .1: g += risco(mx(p[0]), my(p[1]), mx(q["c"][k][0]), my(q["c"][k][1]), COR[k], 3, .8)
+    g += "".join(bola(mx(p[0]), my(p[1]), 10, COR[k]) for p, k in zip(P, q["k"])) + "".join(xis(mx(c[0]), my(c[1]), COR[j], 14) for j, c in enumerate(q["c"]))
+    for i in ini:
+        x, y = mx(P[i][0]), my(P[i][1])
+        g += volta(x, y, 27, 25, LAR, 4.5) + (txt(x-32, y+8, f"P{i+1}", 40, LAT, "end") if i in (0, 7) and x > 80 and i == 0 else txt(x+34, y+(0 if i == 7 else 16), f"P{i+1}", 40, LAT))
+    return g
+meio = ""
+for x, ini, nome, cor in [(128, (0, 3, 7), "Sorteio ruim: P1, P4 e P8", VM), (976, (0, 3, 6), "Sorteio bom: P1, P4 e P7", VD)]:
+    q = roda(ini)
+    meio += f'''<h3 style="position:absolute;left:{x}px;top:224px;width:800px;color:{cor}">{nome}</h3>
+{svg(510, 510, plano2(ini, q), f"{nome}. Grupos finais ligados aos seus centroides", f"left:{x}px;top:300px")}
+<div style="position:absolute;left:{x+530}px;top:420px;width:270px;display:flex;flex-direction:column;gap:8px">
+<p class="corpo">Inércia final</p>
+<p style="font-family:Caveat,cursive;font-size:96px;font-weight:700;line-height:1;color:{cor}">{br(q["J"])}</p>
+<p class="corpo">{"Grupos ruins" if ini[2] == 7 else "Melhores grupos"}</p>
+</div>
+'''
+slide("sorteio", f'''{titulo("E se o sorteio for ruim?")}
+{meio}<p class="corpo" style="position:absolute;left:128px;top:838px;width:1664px"><b>Inércia:</b> soma das distâncias ao quadrado de cada ponto até o seu centroide. Quanto menor, melhor.<br><span style="color:{LAT}">Em laranja, os pontos sorteados.</span></p>''',
+"Os centroides iniciais são sorteados, e o sorteio pode dar errado. São os mesmos 8 pontos. À esquerda, sorteamos P1, P4 e P8, que estão todos juntos em cima. O algoritmo convergiu, mas mal: dois centroides dividiram os pontos de cima e um só ficou com todos os de baixo. A inércia, que mede o quanto os pontos estão longe dos seus centroides, ficou em 45,80. À direita está o nosso exemplo: 14,33. Então convergir não garante o melhor resultado. Isso se chama mínimo local.")
+
+D1 = d2([0]); S1 = sum(D1)
+pc = lambda v: f"{v*100:.1f}".replace(".", ",") + "%"
+halo = "".join(f'<circle cx="{X(P[i][0]):.0f}" cy="{Y(P[i][1]):.0f}" r="{6*math.sqrt(D1[i]):.0f}" fill="#F6C9A0" fill-opacity="0.7"/>' for i in range(1, 8))
+for i, (x, y) in enumerate(P):
+    if i: halo += bola(X(x), Y(y), 9) + txt(X(x)+15, Y(y)-8, f"P{i+1}", 40)
+halo += xis(X(2), Y(10), AZ) + volta(X(2), Y(10), 34, 30, AZ) + txt(X(2)+46, Y(10)+4, "C1 = P1", 46, AZ)
+forte = lambda t, i: f'<span style="color:{LAT};font-weight:700">{t}</span>' if D1[i] == max(D1) else t
+tpp = tabela(1262, [130, 180, 220], ["Ponto", "D²", "Chance"], [[forte(f"P{i+1}", i) for i in range(8)], [forte(str(v), i) for i, v in enumerate(D1)], [forte(pc(v/S1), i) if v else "–" for i, v in enumerate(D1)]])
+slide("kmeanspp", f'''{titulo("K-means++: sorteia longe do que já tem")}
+{svg(W, H, eixos, "Eixos x e y desenhados à caneta, de 0 a 10", "left:128px;top:208px")}
+{svg(W, H, halo, "C1 em P1. Cada outro ponto tem um círculo laranja: quanto mais longe do C1, maior o círculo e maior a chance", "left:128px;top:208px")}
+{tpp}
+<div style="position:absolute;left:1262px;top:784px;width:530px;display:flex;flex-direction:column;gap:6px">
+<p class="conta">Chance = D² ÷ soma dos D²</p>
+<p class="conta">P3: 72 ÷ {S1} = <b style="color:{LAT}">{pc(72/S1)}</b></p>
+<p class="corpo">D = distância até o C1</p>
+</div>''',
+"O K-means++ só muda o começo. O primeiro centroide é sorteado normalmente; aqui saiu o P1. Depois, para cada ponto, calculamos a distância até o centroide e elevamos ao quadrado. Essa é a chance de ele ser o próximo: quanto mais longe, maior. O P3 está a 72 e a soma é 282, então a chance dele é 25,5%. O P8, que está do lado do P1, só tem 1,8%. Para o terceiro centroide repetimos a conta, usando a distância até o centroide mais perto. Foi proposto por Arthur e Vassilvitskii em 2007.")
+
+esc = (0, 2, 6); q = roda(esc); assert q["J"] < otimo + 1e-6 and q["n"] == 2
+D3 = d2([0, 2]); assert D3[6] == max(D3)
+g = "".join(bola(X(x), Y(y), 11, COR[q["k"][i]]) for i, (x, y) in enumerate(P))
+for i, (dx, dy) in enumerate([(-44,12),(18,10),(44,12),(22,12),(18,-4),(-18,22),(44,20),(18,14)]): g += txt(X(P[i][0])+dx, Y(P[i][1])+dy, f"P{i+1}", 38, COR[q["k"][i]], "end" if dx < 0 else "start")
+for j, i in enumerate(esc):
+    a, b = (X(P[i][0]), Y(P[i][1])), (X(q["c"][j][0]), Y(q["c"][j][1]))
+    g += volta(*a, 32, 29, LAR, 5) + seta(a, b, COR[j]) + xis(*b, COR[j])
+g += txt(X(3.67)+6, Y(9)-36, "C1", 46, AZ) + txt(X(7)-18, Y(4.33)+70, "C2", 46, VM) + txt(X(1.5)+30, Y(3.5)+12, "C3", 46, VD)
+slide("resultado", f'''{titulo("Começando espalhado, acerta mais")}
+{svg(W, H, eixos, "Eixos x e y desenhados à caneta, de 0 a 10", "left:128px;top:208px")}
+{svg(W, H, g, "Centroides iniciais em P1, P3 e P7, circulados em laranja, com setas até as médias finais dos três grupos", "left:128px;top:208px")}
+<div style="position:absolute;left:1262px;top:236px;width:530px;display:flex;flex-direction:column;gap:10px">
+<h3 style="color:{LAT}">Sorteou P1, P3 e P7</h3>
+<p class="corpo">Um em cada canto do plano.</p>
+<p class="sub">Convergiu em <b style="color:{VD}">{q["n"]} iterações</b></p>
+<p class="corpo" style="padding-bottom:36px">Com P1, P4 e P7 foram {roda((0,3,6))["n"]}.</p>
+<h3>Chance de achar os melhores grupos</h3>
+<p class="sub" style="color:{VM}">Sorteio comum: {comum*100:.0f}%</p>
+<p class="sub" style="color:{VD}">K-means++: {pp*100:.0f}%</p>
+<p class="corpo">Nestes 8 pontos. Ainda é sorteio: pode errar, só que erra menos.</p>
+</div>''',
+"Um sorteio bem provável do K-means++ é P1, P3 e P7: depois de P1 e P3, o P7 é o mais longe dos dois e tem mais da metade da chance. Como cada centroide já começa perto de um grupo, o algoritmo chega ao mesmo resultado do nosso exemplo em 2 iterações, em vez de 4. Testamos todos os inícios possíveis com esses 8 pontos: o sorteio comum acha os melhores grupos em 82% das vezes, e o K-means++ em 92%. Ele não garante o melhor, porque ainda é sorteio, mas é o padrão do scikit-learn. Depois do começo, o K-Médias roda igual.")
+
 (OUT / "deck.css").write_text(f'''section {{ padding: 128px; background: #FDFDFB; color: {INK}; font-family: 'Nunito Sans', Arial, sans-serif; }}
 h1, h2, h3, .sub, .mao {{ font-family: 'Caveat', 'Brush Script MT', cursive; }}
 h1 {{ font-size: 190px; font-weight: 700; line-height: 1; }}
@@ -301,7 +382,7 @@ h3 {{ font-size: 56px; font-weight: 700; line-height: 1.1; }}
 .cab {{ font-size: 32px; font-weight: 600; line-height: 60px; }}
 .cel {{ font-family: 'Caveat', 'Brush Script MT', cursive; font-size: 46px; font-weight: 600; line-height: 60px; }}
 ''')
-ids = ["capa", "simulador", "plano", "distancias", "tabela", "media", "recalcula", "media2", "recalcula2", "media3", "recalcula3"]
+ids = ["capa", "simulador", "plano", "distancias", "tabela", "media", "recalcula", "media2", "recalcula2", "media3", "recalcula3", "sorteio", "kmeanspp", "resultado"]
 (OUT / "deck.json").write_text(json.dumps({"v":5,"attachments":{},"createdOnFiles":{"v":1,"at":"2026-12-16T16:11:18Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},"title":"K-Médias na caneta","order":ids,"cover":"capa",
- "sections":{"s1":{"description":"Abertura e demonstração no simulador.","start":"capa"},"s2":{"before":None,"description":"Exemplo feito à mão com 8 pontos e 3 centroides.","start":"plano"}},
+ "sections":{"s1":{"description":"Abertura e demonstração no simulador.","start":"capa"},"s2":{"before":None,"description":"Exemplo feito à mão com 8 pontos e 3 centroides.","start":"plano"},"s3":{"description":"K-means++: como começar com centroides melhores.","start":"sorteio"}},
  "faces":{"caveat":{"family":"Caveat","href":"https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap"},"nunito-sans":{"family":"Nunito Sans","href":"https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap"}},"designSystems":[]}, ensure_ascii=False))
