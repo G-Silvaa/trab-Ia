@@ -1,0 +1,154 @@
+"""Gera os slides no estilo caneta/tablet. Uso: python gerar_slides.py Caveat.ttf [url_da_imagem]"""
+import json, math, random, sys
+from pathlib import Path
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+
+random.seed(7)
+OUT = Path(__file__).parent / "project"
+IMG = sys.argv[2] if len(sys.argv) > 2 else "simulador.png"
+font = instantiateVariableFont(TTFont(sys.argv[1]), {"wght": 600})
+GS, CMAP, UPM = font.getGlyphSet(), font.getBestCmap(), font["head"].unitsPerEm
+INK, AZ, VM, VD = "#1F2A44", "#2456C9", "#C8322B", "#2E7D32"
+COR = [AZ, VM, VD]
+P = [(2,10),(2,5),(8,4),(5,8),(7,5),(6,4),(1,2),(4,9)]
+C = [P[0], P[3], P[6]]
+
+def larg(t, s): return sum(GS[CMAP[ord(c)]].width for c in t) * s / UPM
+def txt(x, y, t, s, cor=INK, anc="start"):
+    """Texto manuscrito convertido em contorno (nao depende da fonte instalada)."""
+    if anc == "middle": x -= larg(t, s) / 2
+    if anc == "end": x -= larg(t, s)
+    k, d = s / UPM, ""
+    for c in t:
+        g = GS[CMAP[ord(c)]]; pen = SVGPathPen(GS, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
+        g.draw(TransformPen(pen, (k, 0, 0, -k, x, y + random.uniform(-.02, .02) * s))); d += pen.getCommands(); x += g.width * k
+    return f'<path fill="{cor}" d="{d}"/>'
+def curva(pts, cor, w, extra=""):
+    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
+    for a, b in zip(pts[1:-1], pts[2:]): d += f"Q{a[0]:.1f} {a[1]:.1f} {(a[0]+b[0])/2:.1f} {(a[1]+b[1])/2:.1f}"
+    d += f"L{pts[-1][0]:.1f} {pts[-1][1]:.1f}"
+    return f'<path d="{d}" fill="none" stroke="{cor}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"{extra}/>'
+def risco(x1, y1, x2, y2, cor=INK, w=4, t=1.6):
+    n = max(3, int(math.hypot(x2-x1, y2-y1) / 45))
+    return curva([(x1+(x2-x1)*i/n+random.uniform(-t,t), y1+(y2-y1)*i/n+random.uniform(-t,t)) for i in range(n+1)], cor, w)
+def volta(cx, cy, rx, ry, cor, w=4):
+    a0 = random.uniform(-2.4, -1.8)
+    return curva([(cx+rx*(1+.05*math.sin(i*.9)+i*.003)*math.cos(a0+i*.36), cy+ry*(1+.05*math.cos(i*.7)+i*.003)*math.sin(a0+i*.36)) for i in range(20)], cor, w)
+def bola(x, y, r=9, cor=INK): return f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="{cor}"/>'
+def xis(x, y, cor, r=17): return risco(x-r, y-r, x+r, y+r, cor, 8, 1) + risco(x+r, y-r, x-r, y+r, cor, 8, 1)
+def svg(w, h, corpo, rot, est=""): return f'<svg aria-label="{rot}" width="{w}" height="{h}" viewBox="0 0 {w} {h}" style="position:absolute;width:{w}px;height:{h}px;{est}">{corpo}</svg>'
+
+grade = "".join(f"M{x} 0V1080" for x in range(40, 1920, 40)) + "".join(f"M0 {y}H1920" for y in range(40, 1080, 40))
+PAPEL = svg(1920, 1080, f'<path d="{grade}" stroke="#DCE8F4" stroke-width="2" fill="none"/>', "Papel quadriculado", "left:0;top:0")
+def slide(i, corpo, nota): (OUT / "slides" / f"{i}.html").write_text(f'<section id="{i}">\n{PAPEL}\n{corpo}\n<aside>{nota}</aside>\n</section>\n')
+def titulo(t): return f'<h2 style="position:absolute;left:128px;top:104px;width:1660px">{t}</h2>'
+
+# 1 capa
+g = ""
+for (cx, cy), cor in zip([(190,200),(520,230),(330,540)], COR):
+    for k in range(9):
+        a, r = k*.7+random.uniform(-.2,.2), random.uniform(58, 112)
+        g += bola(cx+r*math.cos(a), cy+r*.85*math.sin(a), 11, cor)
+    g += xis(cx, cy, cor, 22) + volta(cx, cy, 150, 130, cor, 5)
+slide("capa", f'''<div style="position:absolute;left:128px;top:300px;width:900px;display:flex;flex-direction:column;gap:28px">
+<p class="peq">Inteligência Artificial · Prof. Amauri</p>
+<h1>K-Médias</h1>
+<p class="sub">Agrupamento não supervisionado</p>
+<p class="corpo">José Genilton · Aglis Silva</p>
+<p class="peq">18 de dezembro de 2026</p>
+</div>
+{svg(700, 720, g, "Desenho à caneta: três grupos de pontos, azul, vermelho e verde, cada um circulado e com um X no centroide", "left:1090px;top:180px")}''',
+"Bom dia! Nosso tema é o K-Médias, ou K-Means: um algoritmo que junta dados parecidos em K grupos sem que ninguém diga antes qual é o grupo de cada um.")
+
+# 2 site
+slide("simulador", f'''{titulo("Vendo o K-Médias funcionar")}
+<img src="{IMG}" alt="Tela do simulador com 8 pontos separados em 3 clusters, cada um ligado ao seu centroide" width="1174" height="660" style="position:absolute;left:128px;top:228px;width:1174px;height:660px;object-fit:contain;border:3px solid {INK}">
+<div style="position:absolute;left:1362px;top:228px;width:430px;display:flex;flex-direction:column;gap:30px">
+<p class="sub" style="color:{AZ}">1. Os pontos</p>
+<p class="sub" style="color:{VM}">2. Cada um vai para o centroide mais perto</p>
+<p class="sub" style="color:{VD}">3. O centroide anda para a média</p>
+<p class="sub">4. Repete até parar</p>
+</div>
+<p class="corpo" style="position:absolute;left:128px;top:912px;width:1660px">Acesse: <b>[link da Vercel]</b></p>''',
+"Abrir o simulador e ir clicando em Passo. Usar 8 pontos, 3 clusters e Centros iniciais em Pontos sorteados. Depois digitar 60 pontos para mostrar que funciona igual com mais dados.")
+
+# 3 plano
+W, H, ox, oy, u = 1120, 760, 70, 700, 60
+X, Y = lambda v: ox+v*u*1.45, lambda v: oy-v*u
+g = risco(ox, oy+8, ox, 14) + risco(ox-12, 32, ox, 12) + risco(ox+12, 32, ox, 12)
+g += risco(ox-8, oy, 1010, oy) + risco(992, oy-12, 1012, oy) + risco(992, oy+12, 1012, oy) + txt(1030, oy+12, "x", 46) + txt(24, 40, "y", 46)
+for v in range(1, 11):
+    g += risco(X(v), oy-7, X(v), oy+7, w=3, t=.5) + txt(X(v), oy+44, str(v), 36, anc="middle")
+    g += risco(ox-7, Y(v), ox+7, Y(v), w=3, t=.5) + txt(ox-16, Y(v)+11, str(v), 36, anc="end")
+eixos, pontos, cents = g, "", ""
+for i, (x, y) in enumerate(P):
+    if (x, y) in C:
+        k = C.index((x, y)); cents += xis(X(x), Y(y), COR[k]) + volta(X(x), Y(y), 34, 30, COR[k]) + txt(X(x)+46, Y(y)+12, f"C{k+1} ({x}, {y})", 46, COR[k])
+    else:
+        pontos += bola(X(x), Y(y)) + (txt(X(x)-8, Y(y)+42, f"P{i+1} ({x}, {y})", 36, anc="middle") if i == 5 else txt(X(x)+18, Y(y)+10, f"P{i+1} ({x}, {y})", 36))
+lado = "".join(f'<p class="sub" style="color:{COR[k]}">C{k+1} = ({x}, {y})</p>\n' for k, (x, y) in enumerate(C))
+slide("plano", f'''{titulo("8 pontos e 3 centroides")}
+{svg(W, H, eixos, "Eixos x e y desenhados à caneta, de 0 a 10", "left:128px;top:208px")}
+{svg(W, H, pontos, "Pontos P2 (2, 5), P3 (8, 4), P5 (7, 5), P6 (6, 4) e P8 (4, 9)", "left:128px;top:208px")}
+{svg(W, H, cents, "Centroides C1 em (2, 10), C2 em (5, 8) e C3 em (1, 2), marcados com X", "left:128px;top:208px")}
+<div style="position:absolute;left:1340px;top:290px;width:452px;display:flex;flex-direction:column;gap:24px">
+<h3>Centroides sorteados</h3>
+{lado}<p class="corpo" style="padding-top:24px">Sorteamos 3 dos 8 pontos para começar: P1, P4 e P7.</p>
+</div>''',
+"Temos 8 pontos, cada um com x e y. Como K é 3, sorteamos 3 desses pontos para serem os centroides iniciais: P1 virou C1, P4 virou C2 e P7 virou C3. Agora precisamos saber de qual centroide cada ponto está mais perto.")
+
+# 4 tabela
+RH, TOP, cols = 60, 216, [130,110,110,170,170,170,220]
+br = lambda v: f"{v:.2f}".replace(".", ",")
+lin, circ = "", ""
+for i, p in enumerate(P):
+    d = [math.dist(p, c) for c in C]; k = d.index(min(d))
+    lin += f'<tr><td>P{i+1}</td><td>{p[0]}</td><td>{p[1]}</td>' + "".join(f'<td class="mao" style="color:{COR[j] if j==k else INK}">{"<b>"+br(v)+"</b>" if j==k else br(v)}</td>' for j, v in enumerate(d)) + f'<td class="mao" style="color:{COR[k]}"><b>C{k+1}</b></td></tr>\n'
+    circ += volta(sum(cols)-cols[-1]/2, RH*(i+1.5), 40, 24, COR[k], 3.5)
+tab = f'<table style="position:absolute;left:128px;top:{TOP}px;width:{sum(cols)}px"><tr>' + "".join(f'<th style="width:{w}px">{t}</th>' for w, t in zip(cols, ["Ponto","x","y","DC1","DC2","DC3","Mais perto"])) + f"</tr>\n{lin}</table>"
+cen = f'<table style="position:absolute;left:1300px;top:{TOP}px;width:492px"><tr><th style="width:232px">Centroide</th><th style="width:130px">x</th><th style="width:130px">y</th></tr>\n' + "".join(f'<tr><td class="mao" style="color:{COR[k]}"><b>C{k+1}</b></td><td>{x}</td><td>{y}</td></tr>\n' for k, (x, y) in enumerate(C)) + "</table>"
+def formula():
+    s, b, x, g = 100, 92, 6, ""
+    def pe(t, sz=s, dy=0, esp=4):
+        nonlocal x, g
+        g += txt(x, b+dy, t, sz); x += larg(t, sz) + esp
+    pe("d", esp=20); pe("=", esp=26); ini = x; x += 52
+    for n, v in enumerate("xy"):
+        pe("("); pe(v); pe("2", 54, 18, 12); pe("-", esp=12); pe(v); pe("1", 54, 18, 6); pe(")"); pe("2", 54, -44, 16)
+        if n == 0: pe("+", esp=16)
+    g += curva([(ini,74),(ini+12,66),(ini+14,68),(ini+28,112),(ini+29,112),(ini+48,12),(ini+50,11),(ini+300,9),(x-150,12),(x,9)], INK, 5)
+    return g, int(x+12)
+g, w = formula()
+slide("tabela", f'''{titulo("Distância de cada ponto até os centroides")}
+{tab}
+{svg(sum(cols), RH*9, circ, "Círculos à caneta em volta do centroide mais perto de cada ponto", f"left:128px;top:{TOP}px")}
+{cen}
+<div style="position:absolute;left:1300px;top:510px;width:492px;display:flex;flex-direction:column;gap:8px">
+<p class="corpo">Exemplo: P3 até C1</p>
+<p class="sub">(2 − 8)² + (10 − 4)²</p>
+<p class="sub">= 36 + 36 = 72</p>
+<p class="sub">√72 ≈ <b>8,49</b></p>
+</div>
+{svg(w, 136, g, "Distância euclidiana: d é a raiz quadrada de x2 menos x1 ao quadrado mais y2 menos y1 ao quadrado", "left:128px;top:806px")}''',
+"DC1 é a distância do ponto até o centroide 1, DC2 até o 2 e DC3 até o 3. Na fórmula, x1 e y1 são do ponto e x2 e y2 são do centroide. Exemplo: P3 é (8, 4) e C1 é (2, 10). Dá 36 mais 36, que é 72, e a raiz é cerca de 8,49. Depois é só olhar qual das três distâncias é a menor: no P3 é 5,00, então ele fica com o C2.")
+
+(OUT / "deck.css").write_text(f'''section {{ padding: 128px; background: #FDFDFB; color: {INK}; font-family: 'Nunito Sans', Arial, sans-serif; }}
+h1, h2, h3, .sub, .mao {{ font-family: 'Caveat', 'Brush Script MT', cursive; }}
+h1 {{ font-size: 190px; font-weight: 700; line-height: 1; }}
+h2 {{ font-size: 84px; font-weight: 700; line-height: 1.1; }}
+h3 {{ font-size: 56px; font-weight: 700; line-height: 1.1; }}
+.sub {{ font-size: 56px; font-weight: 600; line-height: 1.1; }}
+.corpo {{ font-size: 34px; line-height: 1.4; }}
+.peq {{ font-size: 28px; line-height: 1.4; color: #47536B; }}
+table {{ border-collapse: collapse; table-layout: fixed; background: #FFFFFF; }}
+th, td {{ height: 60px; padding: 0; border: 2px solid #8A94A6; text-align: center; vertical-align: middle; font-size: 32px; line-height: 1; }}
+th {{ font-weight: 600; background: #EEF4FB; }}
+td.mao {{ font-size: 46px; font-weight: 600; }}
+''')
+ids = ["capa", "simulador", "plano", "tabela"]
+(OUT / "deck.json").write_text(json.dumps({"v":5,"createdOnFiles":{"v":1,"at":"2026-12-16T16:11:18Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},"title":"K-Médias na caneta","order":ids,"cover":"capa",
+ "sections":{"s1":{"description":"Abertura e demonstração no simulador.","start":"capa"},"s2":{"description":"Exemplo feito à mão com 8 pontos e 3 centroides.","start":"plano"}},
+ "faces":{"caveat":{"family":"Caveat","href":"https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap"},"nunito-sans":{"family":"Nunito Sans","href":"https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap"}},"designSystems":[]}, ensure_ascii=False))
