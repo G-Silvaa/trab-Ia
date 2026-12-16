@@ -4,6 +4,7 @@ h1 { font-size: 190px; font-weight: 700; line-height: 1; }
 h2 { font-size: 84px; font-weight: 700; line-height: 1.1; }
 h3 { font-size: 56px; font-weight: 700; line-height: 1.1; }
 .sub { font-size: 56px; font-weight: 600; line-height: 1.1; }
+.conta { font-family: 'Caveat', 'Brush Script MT', cursive; font-size: 46px; font-weight: 600; line-height: 1.15; }
 .corpo { font-size: 34px; line-height: 1.4; }
 .peq { font-size: 28px; line-height: 1.4; color: #47536B; }
 .cab { font-size: 32px; font-weight: 600; line-height: 60px; }

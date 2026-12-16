@@ -194,18 +194,112 @@ slide("tabela", f'''{titulo("Distância de cada ponto até os centroides")}
 {svg(w, 136, g, "Distância euclidiana: d é a raiz quadrada de x2 menos x1 ao quadrado mais y2 menos y1 ao quadrado", "left:128px;top:806px")}''',
 "DC1 é a distância do ponto até o centroide 1, DC2 até o 2 e DC3 até o 3. Na fórmula, x1 e y1 são do ponto e x2 e y2 são do centroide. Exemplo: P3 é (8, 4) e C1 é (2, 10). Dá 36 mais 36, que é 72, e a raiz é cerca de 8,49. Depois é só olhar qual das três distâncias é a menor: no P3 é 5,00, então ele fica com o C2.")
 
+# rodadas do algoritmo, calculadas de verdade
+rodadas, cs = [], [tuple(map(float, c)) for c in C]
+while True:
+    ds = [[math.dist(p, c) for c in cs] for p in P]; ks = [d.index(min(d)) for d in ds]
+    mudou = [i for i in range(8) if rodadas and rodadas[-1]["k"][i] != ks[i]]
+    rodadas.append({"c": cs, "d": ds, "k": ks, "mudou": mudou})
+    if len(rodadas) > 1 and not mudou: break
+    cs = [tuple(sum(P[i][e] for i in range(8) if ks[i] == j) / ks.count(j) for e in (0, 1)) for j in range(3)]
+num = lambda v: f"{v:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+par = lambda c: f"({num(c[0])}; {num(c[1])})" if any(v % 1 for v in c) else f"({num(c[0])}, {num(c[1])})"
+assert [[i+1 for i in q["mudou"]] for q in rodadas] == [[], [8], [4], []]
+
+# 6 media
+def seta(a, b, cor):
+    t = math.atan2(b[1]-a[1], b[0]-a[0]); a = (a[0]+20*math.cos(t), a[1]+20*math.sin(t)); b = (b[0]-26*math.cos(t), b[1]-26*math.sin(t))
+    return risco(*a, *b, cor, 5, 1) + "".join(risco(*b, b[0]-20*math.cos(t+q), b[1]-20*math.sin(t+q), cor, 5, .5) for q in (.5, -.5))
+novo, k1 = rodadas[1]["c"], rodadas[0]["k"]
+pts = "".join(bola(X(x), Y(y), 11, COR[k1[i]]) for i, (x, y) in enumerate(P))
+for i, (dx, dy) in enumerate([(-24,12),(18,10),(18,10),(20,-6),(18,10),(18,20),(20,20),(-18,-4)]):
+    pts += txt(X(P[i][0])+dx, Y(P[i][1])+dy, f"P{i+1}", 38, COR[k1[i]], "end" if dx < 0 else "start")
+mov = xis(X(2), Y(10), AZ) + txt(X(2)+32, Y(10)+12, "C1 (2, 10)", 46, AZ)
+for j in (1, 2):
+    a, b = (X(C[j][0]), Y(C[j][1])), (X(novo[j][0]), Y(novo[j][1]))
+    mov += seta(a, b, COR[j]) + xis(*b, COR[j]) + volta(*b, 34, 30, COR[j]) + txt(b[0]+46, b[1]+12, f"C{j+1} {par(novo[j])}", 46, COR[j])
+g2 = [P[i] for i in range(8) if k1[i] == 1]
+conta = lambda e: "(" + " + ".join(str(p[e]) for p in g2) + f") ÷ {len(g2)} = <b>{num(novo[1][e])}</b>"
+slide("media", f'''{titulo("O centroide anda para a média")}
+{svg(W, H, eixos, "Eixos x e y desenhados à caneta, de 0 a 10", "left:128px;top:208px")}
+{svg(W, H, pts, "Os 8 pontos na cor do seu grupo: P1 azul; P3, P4, P5, P6 e P8 vermelhos; P2 e P7 verdes", "left:128px;top:208px")}
+{svg(W, H, mov, "Setas: C2 vai de (5, 8) para (6, 6) e C3 vai de (1, 2) para (1,5; 3,5). C1 fica em (2, 10)", "left:128px;top:208px")}
+<div style="position:absolute;left:1270px;top:262px;width:522px;display:flex;flex-direction:column;gap:14px">
+<h3 style="color:{VM}">C2: média de 5 pontos</h3>
+<p class="corpo">P3, P4, P5, P6 e P8</p>
+<p class="conta">x = {conta(0)}</p>
+<p class="conta">y = {conta(1)}</p>
+<p class="sub" style="color:{VM}">(5, 8) → {par(novo[1])}</p>
+<h3 style="color:{VD};padding-top:28px">C3: média de P2 e P7</h3>
+<p class="sub" style="color:{VD}">(1, 2) → {par(novo[2])}</p>
+<h3 style="color:{AZ};padding-top:28px">C1: só tem o P1</h3>
+<p class="sub" style="color:{AZ}">(2, 10), não muda</p>
+</div>''',
+"Agora cada centroide vai para a média dos pontos do seu grupo. O C2 ficou com cinco pontos: somamos os x e dividimos por 5, dá 6; somamos os y e dividimos por 5, também dá 6. Então ele sai de (5, 8) e vai para (6, 6). O C3 vai para o meio entre P2 e P7. O C1 só tem o P1, então não sai do lugar. Reparem que agora o centroide não precisa mais estar em cima de um ponto.")
+
+# 7 recalcula
+R = rodadas[1]
+tab2 = tabela(128, cols, ["Ponto","x","y","DC1","DC2","DC3","Mais perto"],
+    [[f"P{i+1}" for i in range(8)], [str(p[0]) for p in P], [str(p[1]) for p in P]]
+    + [[pinta(br(d[j]), j) if R["k"][i] == j else br(d[j]) for i, d in enumerate(R["d"])] for j in range(3)]
+    + [[pinta(f"C{k+1}", k) for k in R["k"]]])
+L = sum(cols)
+marca = "".join(volta(L-cols[-1]/2, RH*(i+1.5), 40, 24, COR[k], 3.5) for i, k in enumerate(R["k"]))
+yl = RH*8
+marca += curva([(20,yl-6),(L/2,yl-8),(L+2,yl-6),(L+12,yl+6),(L+13,yl+RH/2),(L+12,yl+RH-4),(L+2,yl+RH+8),(L/2,yl+RH+10),(0,yl+RH+8),(-11,yl+RH-4),(-13,yl+RH/2),(-11,yl+6),(2,yl-7),(40,yl-10)], "#D9660A", 6)
+marca = f'<g transform="translate(20 0)">{marca}</g>'
+cen2 = tabela(1300, [232,130,130], ["Centroide","x","y"], [[pinta(f"C{k+1}", k) for k in range(3)], [num(c[0]) for c in R["c"]], [num(c[1]) for c in R["c"]]])
+a, b = rodadas[0]["d"][7], R["d"][7]
+slide("recalcula", f'''{titulo("Iteração 2: recalcula, e o P8 muda")}
+{tab2}
+{svg(L+60, RH*9+40, marca, "Círculos no centroide mais perto de cada ponto e destaque na linha do P8, que mudou de grupo", f"left:108px;top:{TOP}px")}
+{cen2}
+<div style="position:absolute;left:1300px;top:500px;width:492px;display:flex;flex-direction:column;gap:10px">
+<h3 style="color:#B4530A">P8 (4, 9)</h3>
+<p class="corpo">Antes: C2 estava a {br(a[1])}</p>
+<p class="corpo">Agora: C2 está a {br(b[1])}</p>
+<p class="corpo">C1 continua a {br(b[0])}</p>
+<p class="sub">P8 vai para o <span style="color:{AZ}">C1</span></p>
+</div>
+<p class="sub" style="position:absolute;left:128px;top:842px;width:1664px">Algum ponto mudou? <span style="color:#B4530A">Sim.</span> Então faz mais uma iteração.</p>''',
+"Como os centroides mudaram de lugar, todas as distâncias precisam ser recalculadas com a mesma fórmula. Quase tudo ficou igual, mas olhem o P8: antes o C2 estava a 1,41 dele; agora que o C2 foi para (6, 6), está a 3,61. O C1 continua a 2,24, então o P8 troca do C2 para o C1. Como um ponto mudou de grupo, as médias mudam de novo e precisamos de mais uma iteração.")
+
+# 8 repete
+MU, MX, MY = 33, lambda v: 26+v*33, lambda v: 384-v*33
+blocos = ""
+for n, q in enumerate(rodadas):
+    g = risco(26, 390, 26, 14, w=3.5) + risco(20, 384, 392, 384, w=3.5)
+    g += "".join(risco(MX(p[0]), MY(p[1]), MX(q["c"][k][0]), MY(q["c"][k][1]), COR[k], 2.5, .8) for p, k in zip(P, q["k"]) if math.dist(p, q["c"][k]) > .1)
+    g += "".join(bola(MX(p[0]), MY(p[1]), 9, COR[k]) for p, k in zip(P, q["k"]))
+    g += "".join(xis(MX(c[0]), MY(c[1]), COR[j], 12) for j, c in enumerate(q["c"]))
+    for i in q["mudou"]:
+        g += volta(MX(P[i][0]), MY(P[i][1]), 25, 23, "#D9660A", 5) + txt(MX(P[i][0])+30, MY(P[i][1])-14, f"P{i+1}", 42, "#B4530A")
+    t = "Primeiros grupos" if n == 0 else f"P{q['mudou'][0]+1} foi para o C1" if q["mudou"] else "Ninguém mudou: parou!"
+    x = 128 + n*421; cx = f"position:absolute;left:{x}px;width:400px;white-space:nowrap"
+    blocos += f'''<h3 style="{cx};top:232px">Iteração {n+1}</h3>
+{svg(400, 400, g, f"Iteração {n+1}: {t}", f"left:{x}px;top:304px")}
+<p class="conta" style="{cx};top:716px;color:{VD if n == 3 else "#B4530A" if n else INK}">{t}</p>
+'''
+F = rodadas[-1]
+fim = "".join(f'<p class="conta" style="position:absolute;left:{128+j*561}px;top:876px;width:540px;color:{COR[j]}"><b>C{j+1} {par(F["c"][j])}:</b> ' + ", ".join(f"P{i+1}" for i in range(8) if F["k"][i] == j) + "</p>\n" for j in range(3))
+slide("repete", f'''{titulo("Repete até ninguém mudar")}
+{blocos}<p class="corpo" style="position:absolute;left:128px;top:812px;width:1664px"><b>Grupos finais</b></p>
+{fim}''',
+"Cada quadro é uma iteração. Na 1, os primeiros grupos. Na 2, o P8 trocou para o C1. As médias mudaram de novo e, na 3, o P4 também trocou para o C1. Recalculamos mais uma vez e, na 4, nenhum ponto mudou de grupo. Se ninguém muda, as médias também não mudam, então o algoritmo convergiu e para.")
+
 (OUT / "deck.css").write_text(f'''section {{ padding: 128px; background: #FDFDFB; color: {INK}; font-family: 'Nunito Sans', Arial, sans-serif; }}
 h1, h2, h3, .sub, .mao {{ font-family: 'Caveat', 'Brush Script MT', cursive; }}
 h1 {{ font-size: 190px; font-weight: 700; line-height: 1; }}
 h2 {{ font-size: 84px; font-weight: 700; line-height: 1.1; }}
 h3 {{ font-size: 56px; font-weight: 700; line-height: 1.1; }}
 .sub {{ font-size: 56px; font-weight: 600; line-height: 1.1; }}
+.conta {{ font-family: 'Caveat', 'Brush Script MT', cursive; font-size: 46px; font-weight: 600; line-height: 1.15; }}
 .corpo {{ font-size: 34px; line-height: 1.4; }}
 .peq {{ font-size: 28px; line-height: 1.4; color: #47536B; }}
 .cab {{ font-size: 32px; font-weight: 600; line-height: 60px; }}
 .cel {{ font-family: 'Caveat', 'Brush Script MT', cursive; font-size: 46px; font-weight: 600; line-height: 60px; }}
 ''')
-ids = ["capa", "simulador", "plano", "distancias", "tabela"]
-(OUT / "deck.json").write_text(json.dumps({"v":5,"createdOnFiles":{"v":1,"at":"2026-12-16T16:11:18Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},"title":"K-Médias na caneta","order":ids,"cover":"capa",
- "sections":{"s1":{"description":"Abertura e demonstração no simulador.","start":"capa"},"s2":{"description":"Exemplo feito à mão com 8 pontos e 3 centroides.","start":"plano"}},
+ids = ["capa", "simulador", "plano", "distancias", "tabela", "media", "recalcula", "repete"]
+(OUT / "deck.json").write_text(json.dumps({"v":5,"attachments":{},"createdOnFiles":{"v":1,"at":"2026-12-16T16:11:18Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},"title":"K-Médias na caneta","order":ids,"cover":"capa",
+ "sections":{"s1":{"description":"Abertura e demonstração no simulador.","start":"capa"},"s2":{"before":None,"description":"Exemplo feito à mão com 8 pontos e 3 centroides.","start":"plano"}},
  "faces":{"caveat":{"family":"Caveat","href":"https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap"},"nunito-sans":{"family":"Nunito Sans","href":"https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap"}},"designSystems":[]}, ensure_ascii=False))
