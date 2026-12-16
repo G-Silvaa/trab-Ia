@@ -206,86 +206,88 @@ num = lambda v: f"{v:.2f}".rstrip("0").rstrip(".").replace(".", ",")
 par = lambda c: f"({num(c[0])}; {num(c[1])})" if any(v % 1 for v in c) else f"({num(c[0])}, {num(c[1])})"
 assert [[i+1 for i in q["mudou"]] for q in rodadas] == [[], [8], [4], []]
 
-# 6 media
+# 6 a 11: para cada iteracao, um slide da media e um da tabela recalculada
+LAR, LAT = "#D9660A", "#B4530A"
+CINZA = "#A3ACBC"
 def seta(a, b, cor):
-    t = math.atan2(b[1]-a[1], b[0]-a[0]); a = (a[0]+20*math.cos(t), a[1]+20*math.sin(t)); b = (b[0]-26*math.cos(t), b[1]-26*math.sin(t))
-    return risco(*a, *b, cor, 5, 1) + "".join(risco(*b, b[0]-20*math.cos(t+q), b[1]-20*math.sin(t+q), cor, 5, .5) for q in (.5, -.5))
-novo, k1 = rodadas[1]["c"], rodadas[0]["k"]
-pts = "".join(bola(X(x), Y(y), 11, COR[k1[i]]) for i, (x, y) in enumerate(P))
-for i, (dx, dy) in enumerate([(-24,12),(18,10),(18,10),(20,-6),(18,10),(18,20),(20,20),(-18,-4)]):
-    pts += txt(X(P[i][0])+dx, Y(P[i][1])+dy, f"P{i+1}", 38, COR[k1[i]], "end" if dx < 0 else "start")
-mov = xis(X(2), Y(10), AZ) + txt(X(2)+32, Y(10)+12, "C1 (2, 10)", 46, AZ)
-for j in (1, 2):
-    a, b = (X(C[j][0]), Y(C[j][1])), (X(novo[j][0]), Y(novo[j][1]))
-    mov += seta(a, b, COR[j]) + xis(*b, COR[j]) + volta(*b, 34, 30, COR[j]) + txt(b[0]+46, b[1]+12, f"C{j+1} {par(novo[j])}", 46, COR[j])
-g2 = [P[i] for i in range(8) if k1[i] == 1]
-conta = lambda e: "(" + " + ".join(str(p[e]) for p in g2) + f") ÷ {len(g2)} = <b>{num(novo[1][e])}</b>"
-slide("media", f'''{titulo("O centroide anda para a média")}
-{svg(W, H, eixos, "Eixos x e y desenhados à caneta, de 0 a 10", "left:128px;top:208px")}
-{svg(W, H, pts, "Os 8 pontos na cor do seu grupo: P1 azul; P3, P4, P5, P6 e P8 vermelhos; P2 e P7 verdes", "left:128px;top:208px")}
-{svg(W, H, mov, "Setas: C2 vai de (5, 8) para (6, 6) e C3 vai de (1, 2) para (1,5; 3,5). C1 fica em (2, 10)", "left:128px;top:208px")}
-<div style="position:absolute;left:1270px;top:262px;width:522px;display:flex;flex-direction:column;gap:14px">
-<h3 style="color:{VM}">C2: média de 5 pontos</h3>
-<p class="corpo">P3, P4, P5, P6 e P8</p>
-<p class="conta">x = {conta(0)}</p>
-<p class="conta">y = {conta(1)}</p>
-<p class="sub" style="color:{VM}">(5, 8) → {par(novo[1])}</p>
-<h3 style="color:{VD};padding-top:28px">C3: média de P2 e P7</h3>
-<p class="sub" style="color:{VD}">(1, 2) → {par(novo[2])}</p>
-<h3 style="color:{AZ};padding-top:28px">C1: só tem o P1</h3>
-<p class="sub" style="color:{AZ}">(2, 10), não muda</p>
-</div>''',
-"Agora cada centroide vai para a média dos pontos do seu grupo. O C2 ficou com cinco pontos: somamos os x e dividimos por 5, dá 6; somamos os y e dividimos por 5, também dá 6. Então ele sai de (5, 8) e vai para (6, 6). O C3 vai para o meio entre P2 e P7. O C1 só tem o P1, então não sai do lugar. Reparem que agora o centroide não precisa mais estar em cima de um ponto.")
-
-# 7 recalcula
-R = rodadas[1]
-tab2 = tabela(128, cols, ["Ponto","x","y","DC1","DC2","DC3","Mais perto"],
-    [[f"P{i+1}" for i in range(8)], [str(p[0]) for p in P], [str(p[1]) for p in P]]
-    + [[pinta(br(d[j]), j) if R["k"][i] == j else br(d[j]) for i, d in enumerate(R["d"])] for j in range(3)]
-    + [[pinta(f"C{k+1}", k) for k in R["k"]]])
-L = sum(cols)
-marca = "".join(volta(L-cols[-1]/2, RH*(i+1.5), 40, 24, COR[k], 3.5) for i, k in enumerate(R["k"]))
-yl = RH*8
-marca += curva([(20,yl-6),(L/2,yl-8),(L+2,yl-6),(L+12,yl+6),(L+13,yl+RH/2),(L+12,yl+RH-4),(L+2,yl+RH+8),(L/2,yl+RH+10),(0,yl+RH+8),(-11,yl+RH-4),(-13,yl+RH/2),(-11,yl+6),(2,yl-7),(40,yl-10)], "#D9660A", 6)
-marca = f'<g transform="translate(20 0)">{marca}</g>'
-cen2 = tabela(1300, [232,130,130], ["Centroide","x","y"], [[pinta(f"C{k+1}", k) for k in range(3)], [num(c[0]) for c in R["c"]], [num(c[1]) for c in R["c"]]])
-a, b = rodadas[0]["d"][7], R["d"][7]
-slide("recalcula", f'''{titulo("Iteração 2: recalcula, e o P8 muda")}
-{tab2}
-{svg(L+60, RH*9+40, marca, "Círculos no centroide mais perto de cada ponto e destaque na linha do P8, que mudou de grupo", f"left:108px;top:{TOP}px")}
-{cen2}
-<div style="position:absolute;left:1300px;top:500px;width:492px;display:flex;flex-direction:column;gap:10px">
-<h3 style="color:#B4530A">P8 (4, 9)</h3>
-<p class="corpo">Antes: C2 estava a {br(a[1])}</p>
-<p class="corpo">Agora: C2 está a {br(b[1])}</p>
-<p class="corpo">C1 continua a {br(b[0])}</p>
-<p class="sub">P8 vai para o <span style="color:{AZ}">C1</span></p>
-</div>
-<p class="sub" style="position:absolute;left:128px;top:842px;width:1664px">Algum ponto mudou? <span style="color:#B4530A">Sim.</span> Então faz mais uma iteração.</p>''',
-"Como os centroides mudaram de lugar, todas as distâncias precisam ser recalculadas com a mesma fórmula. Quase tudo ficou igual, mas olhem o P8: antes o C2 estava a 1,41 dele; agora que o C2 foi para (6, 6), está a 3,61. O C1 continua a 2,24, então o P8 troca do C2 para o C1. Como um ponto mudou de grupo, as médias mudam de novo e precisamos de mais uma iteração.")
-
-# 8 repete
-MU, MX, MY = 33, lambda v: 26+v*33, lambda v: 384-v*33
-blocos = ""
-for n, q in enumerate(rodadas):
-    g = risco(26, 390, 26, 14, w=3.5) + risco(20, 384, 392, 384, w=3.5)
-    g += "".join(risco(MX(p[0]), MY(p[1]), MX(q["c"][k][0]), MY(q["c"][k][1]), COR[k], 2.5, .8) for p, k in zip(P, q["k"]) if math.dist(p, q["c"][k]) > .1)
-    g += "".join(bola(MX(p[0]), MY(p[1]), 9, COR[k]) for p, k in zip(P, q["k"]))
-    g += "".join(xis(MX(c[0]), MY(c[1]), COR[j], 12) for j, c in enumerate(q["c"]))
-    for i in q["mudou"]:
-        g += volta(MX(P[i][0]), MY(P[i][1]), 25, 23, "#D9660A", 5) + txt(MX(P[i][0])+30, MY(P[i][1])-14, f"P{i+1}", 42, "#B4530A")
-    t = "Primeiros grupos" if n == 0 else f"P{q['mudou'][0]+1} foi para o C1" if q["mudou"] else "Ninguém mudou: parou!"
-    x = 128 + n*421; cx = f"position:absolute;left:{x}px;width:400px;white-space:nowrap"
-    blocos += f'''<h3 style="{cx};top:232px">Iteração {n+1}</h3>
-{svg(400, 400, g, f"Iteração {n+1}: {t}", f"left:{x}px;top:304px")}
-<p class="conta" style="{cx};top:716px;color:{VD if n == 3 else "#B4530A" if n else INK}">{t}</p>
+    t, dist = math.atan2(b[1]-a[1], b[0]-a[0]), math.dist(a, b)
+    i, f = (20, 26) if dist > 100 else (14, 22)
+    a = (a[0]+i*math.cos(t), a[1]+i*math.sin(t)); b = (b[0]-f*math.cos(t), b[1]-f*math.sin(t)); q = min(20, dist*.2)
+    return risco(*a, *b, cor, 5, 1) + "".join(risco(*b, b[0]-q*math.cos(t+w), b[1]-q*math.sin(t+w), cor, 5, .5) for w in (.5, -.5))
+lista = lambda v: ", ".join(v[:-1]) + " e " + v[-1] if len(v) > 1 else v[0]
+ROT = [(-24,12),(18,10),(18,10),(20,-6),(18,10),(18,20),(20,20),(-18,-4)]        # rotulos dos pontos
+CROT = [{0:(32,12),1:(46,12),2:(46,12)}, {0:(14,-42),1:(30,-40),2:(46,12)}, {0:(6,-36),1:(-50,88),2:(46,12)}]
+def slide_media(n, id_, nota):
+    q, novo = rodadas[n], rodadas[n+1]["c"]
+    rot = dict(enumerate(ROT))
+    if n: rot[7] = (18, 14); rot[5] = (-18, 22)
+    pts = ""
+    for i, (x, y) in enumerate(P):
+        dx, dy = rot[i]; cor = COR[q["k"][i]]
+        pts += bola(X(x), Y(y), 11, cor) + txt(X(x)+dx, Y(y)+dy, f"P{i+1}", 38, cor, "end" if dx < 0 else "start")
+    mov, lado = "", ["", ""]
+    for j in range(3):
+        ant, dep = q["c"][j], novo[j]; a, b = (X(ant[0]), Y(ant[1])), (X(dep[0]), Y(dep[1])); g = [P[i] for i in range(8) if q["k"][i] == j]
+        andou = math.dist(ant, dep) > 1e-9
+        if andou:
+            if ant not in [tuple(map(float, p)) for p in P]: mov += xis(*a, CINZA, 11)
+            mov += seta(a, b, COR[j])
+        mov += xis(*b, COR[j])
+        if andou and min(math.dist(b, (X(p[0]), Y(p[1]))) for p in P) > 45: mov += volta(*b, 34, 30, COR[j])
+        dx, dy = CROT[n][j]; mov += txt(b[0]+dx, b[1]+dy, f"C{j+1} {par(dep)}", 46, COR[j])
+        if andou:
+            t = f"C{j+1}: {par(ant)} → {par(dep)}"
+            ig = lambda v: "=" if abs(v*100-round(v*100)) < 1e-6 else "≈"
+            soma = lambda e: "(" + " + ".join(str(p[e]) for p in g) + f") ÷ {len(g)} {ig(dep[e])} <b>{num(dep[e])}</b>"
+            lado[0] += f'''<h3 style="color:{COR[j]};white-space:nowrap">{t}</h3>
+<p class="corpo">Média de {lista([f"P{i+1}" for i in range(8) if q["k"][i] == j])}</p>
+<p class="conta">x = {soma(0)}</p>
+<p class="conta" style="padding-bottom:30px">y = {soma(1)}</p>
 '''
-F = rodadas[-1]
-fim = "".join(f'<p class="conta" style="position:absolute;left:{128+j*561}px;top:876px;width:540px;color:{COR[j]}"><b>C{j+1} {par(F["c"][j])}:</b> ' + ", ".join(f"P{i+1}" for i in range(8) if F["k"][i] == j) + "</p>\n" for j in range(3))
-slide("repete", f'''{titulo("Repete até ninguém mudar")}
-{blocos}<p class="corpo" style="position:absolute;left:128px;top:812px;width:1664px"><b>Grupos finais</b></p>
-{fim}''',
-"Cada quadro é uma iteração. Na 1, os primeiros grupos. Na 2, o P8 trocou para o C1. As médias mudaram de novo e, na 3, o P4 também trocou para o C1. Recalculamos mais uma vez e, na 4, nenhum ponto mudou de grupo. Se ninguém muda, as médias também não mudam, então o algoritmo convergiu e para.")
+        else: lado[1] += f'<h3 style="color:{COR[j]};white-space:nowrap">C{j+1}: {par(dep)}, não muda</h3>\n'
+    tit = "O centroide anda para a média" if n == 0 else f"Nova média depois da iteração {n+1}"
+    slide(id_, f'''{titulo(tit)}
+{svg(W, H, eixos, "Eixos x e y desenhados à caneta, de 0 a 10", "left:128px;top:208px")}
+{svg(W, H, pts, "Os 8 pontos na cor do seu grupo", "left:128px;top:208px")}
+{svg(W, H, mov, "Centroides novos: " + "; ".join(f"C{j+1} em {par(novo[j])}" for j in range(3)), "left:128px;top:208px")}
+<div style="position:absolute;left:1260px;top:236px;width:540px;display:flex;flex-direction:column;gap:8px">
+{lado[0]}{lado[1]}</div>''', nota)
+
+def slide_tabela(n, id_, nota):
+    q, ant = rodadas[n], rodadas[n-1]; L = sum(cols)
+    t = tabela(128, cols, ["Ponto","x","y","DC1","DC2","DC3","Mais perto"],
+        [[f"P{i+1}" for i in range(8)], [str(p[0]) for p in P], [str(p[1]) for p in P]]
+        + [[pinta(br(d[j]), j) if q["k"][i] == j else br(d[j]) for i, d in enumerate(q["d"])] for j in range(3)]
+        + [[pinta(f"C{k+1}", k) for k in q["k"]]])
+    m = "".join(volta(L-cols[-1]/2, RH*(i+1.5), 40, 24, COR[k], 3.5) for i, k in enumerate(q["k"]))
+    for i in q["mudou"]:
+        yl = RH*(i+1)
+        m += curva([(20,yl-6),(L/2,yl-8),(L+2,yl-6),(L+12,yl+6),(L+13,yl+RH/2),(L+12,yl+RH-4),(L+2,yl+RH+8),(L/2,yl+RH+10),(0,yl+RH+8),(-11,yl+RH-4),(-13,yl+RH/2),(-11,yl+6),(2,yl-7),(40,yl-10)], LAR, 6)
+    c = tabela(1300, [232,130,130], ["Centroide","x","y"], [[pinta(f"C{k+1}", k) for k in range(3)], [num(v[0]) for v in q["c"]], [num(v[1]) for v in q["c"]]])
+    if q["mudou"]:
+        i = q["mudou"][0]; de, para = ant["k"][i], q["k"][i]
+        tit = f"Iteração {n+1}: recalcula, e o P{i+1} muda"
+        lado = f'<h3 style="color:{LAT}">P{i+1} ({P[i][0]}, {P[i][1]})</h3>\n' + "".join(f'<p class="conta">Até o {pinta(f"C{j+1}", j)}: era {br(ant["d"][i][j])}, agora {br(q["d"][i][j])}</p>\n' for j in (de, para)) + f'<p class="sub">P{i+1} vai para o {pinta(f"C{para+1}", para)}</p>'
+        fim = f'Algum ponto mudou? <span style="color:{LAT}">Sim.</span> Então faz mais uma iteração.'
+    else:
+        tit = f"Iteração {n+1}: ninguém muda, parou!"
+        lado = "<h3>Grupos finais</h3>\n" + "".join(f'<p class="sub" style="color:{COR[j]}">C{j+1}: {lista([f"P{i+1}" for i in range(8) if q["k"][i] == j])}</p>\n' for j in range(3))
+        fim = f'Algum ponto mudou? <span style="color:{VD}">Não.</span> Então convergiu, em {n+1} iterações.'
+    slide(id_, f'''{titulo(tit)}
+{t}
+{svg(L+60, RH*9+40, f'<g transform="translate(20 0)">{m}</g>', "Círculos à caneta no centroide mais perto de cada ponto", f"left:108px;top:{TOP}px")}
+{c}
+<div style="position:absolute;left:1300px;top:500px;width:492px;display:flex;flex-direction:column;gap:12px">
+{lado}
+</div>
+<p class="sub" style="position:absolute;left:128px;top:842px;width:1664px">{fim}</p>''', nota)
+
+slide_media(0, "media", "Agora cada centroide vai para a média dos pontos do seu grupo. O C2 ficou com cinco pontos: somamos os x e dividimos por 5, dá 6; somamos os y e dividimos por 5, também dá 6. Então ele sai de (5, 8) e vai para (6, 6). O C3 vai para o meio entre P2 e P7. O C1 só tem o P1, então não sai do lugar. Reparem que agora o centroide não precisa mais estar em cima de um ponto.")
+slide_tabela(1, "recalcula", "Como os centroides mudaram de lugar, recalculamos todas as distâncias com a mesma fórmula. Olhem o P8: antes o C2 estava a 1,41 dele; agora que o C2 foi para (6, 6), está a 3,61. O C1 continua a 2,24, então o P8 troca do C2 para o C1. Um ponto mudou de grupo, então precisamos de mais uma iteração.")
+slide_media(1, "media2", "Com o P8 no grupo do C1, as médias mudam. O C1 agora é a média de P1 e P8 e vai para (3; 9,5). O C2 perdeu o P8 e vai para (6,5; 5,25). O C3 continua com os mesmos pontos, então não sai do lugar. O X cinza é onde o centroide estava antes.")
+slide_tabela(2, "recalcula2", "Recalculamos de novo. Desta vez quem muda é o P4: o C2 se afastou dele, de 2,24 para 3,13, e o C1 chegou mais perto, de 3,61 para 2,50. Então o P4 troca para o C1. Mudou um ponto, então mais uma iteração.")
+slide_media(2, "media3", "Agora o C1 é a média de P1, P4 e P8: (3,67; 9). O C2 ficou com P3, P5 e P6: (7; 4,33). O C3 continua igual. O 3,67 e o 4,33 são arredondados, porque 11 dividido por 3 e 13 dividido por 3 não dão exato.")
+slide_tabela(3, "recalcula3", "Recalculamos mais uma vez e nenhum ponto trocou de grupo. Se ninguém troca, as médias também não mudam, então não adianta continuar: o algoritmo convergiu. Foram 4 iterações. Grupos finais: C1 com P1, P4 e P8; C2 com P3, P5 e P6; C3 com P2 e P7.")
 
 (OUT / "deck.css").write_text(f'''section {{ padding: 128px; background: #FDFDFB; color: {INK}; font-family: 'Nunito Sans', Arial, sans-serif; }}
 h1, h2, h3, .sub, .mao {{ font-family: 'Caveat', 'Brush Script MT', cursive; }}
@@ -299,7 +301,7 @@ h3 {{ font-size: 56px; font-weight: 700; line-height: 1.1; }}
 .cab {{ font-size: 32px; font-weight: 600; line-height: 60px; }}
 .cel {{ font-family: 'Caveat', 'Brush Script MT', cursive; font-size: 46px; font-weight: 600; line-height: 60px; }}
 ''')
-ids = ["capa", "simulador", "plano", "distancias", "tabela", "media", "recalcula", "repete"]
+ids = ["capa", "simulador", "plano", "distancias", "tabela", "media", "recalcula", "media2", "recalcula2", "media3", "recalcula3"]
 (OUT / "deck.json").write_text(json.dumps({"v":5,"attachments":{},"createdOnFiles":{"v":1,"at":"2026-12-16T16:11:18Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},"title":"K-Médias na caneta","order":ids,"cover":"capa",
  "sections":{"s1":{"description":"Abertura e demonstração no simulador.","start":"capa"},"s2":{"before":None,"description":"Exemplo feito à mão com 8 pontos e 3 centroides.","start":"plano"}},
  "faces":{"caveat":{"family":"Caveat","href":"https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap"},"nunito-sans":{"family":"Nunito Sans","href":"https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap"}},"designSystems":[]}, ensure_ascii=False))
