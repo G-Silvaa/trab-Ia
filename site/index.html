@@ -75,7 +75,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{o
 <label for="k">Clusters <input id="k" type="number" inputmode="numeric" min="2" max="8" value="3"></label>
 <label for="ini">Centros iniciais <select id="ini"></select></label>
 <button class="sm" id="shuf">Embaralhar</button>
-<button class="sm" id="exb">Exemplo do vídeo</button>
 <button class="sm" id="auto" aria-pressed="false">Automático</button>
 </div>
 <div class="stage"><div class="plot"><svg id="svg" viewBox="0 0 600 600" role="img" aria-label="Plano com os pontos de dados, os centros dos clusters e as linhas até o centro mais próximo"><g id="gG"></g><g id="gL"></g><g id="gP"></g><g id="gC"></g></svg></div><div id="side" aria-label="Quantidade de pontos em cada cluster"></div></div>
@@ -94,7 +93,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{o
 <script>
 {
 const CC=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','var(--c7)','var(--c8)'],PC=['var(--p1)','var(--p2)','var(--p3)','var(--p4)','var(--p5)','var(--p6)','var(--p7)','var(--p8)'];
-const EX=[[2,10],[2,5],[8,4],[5,8],[7,5],[6,4],[1,2],[4,9]];
 const S=600,M=30;
 const $=id=>document.getElementById(id);
 const num=v=>(Math.round(v*100)/100).toLocaleString('pt-BR',{maximumFractionDigits:2});
@@ -103,7 +101,7 @@ const xy=p=>`(${num(p[0])}; ${num(p[1])})`;
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let D=10,P=[],steps=[],i=0,sel=0,cur=null,anim=0,timer=null,showDet=false;
-const st={ex:false,mix:false,n:60,k:3,ini:'pos'};
+const st={ex:false,n:60,k:3,ini:'pos'};
 const sx=x=>M+x*(S-2*M)/D, sy=y=>S-M-y*(S-2*M)/D;
 
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
@@ -119,7 +117,6 @@ function makeFew(){
   while(P.length<st.n){const p=[1+Math.floor(Math.random()*10),1+Math.floor(Math.random()*10)];if(!P.some(q=>dist(p,q)<1.5))P.push(p)}
 }
 function initC(){
-  if(st.ini==='ex')return{C:[0,3,6].map(j=>P[j].slice()),idx:[0,3,6]};
   if(st.ini==='pos')return{C:Array.from({length:st.k},()=>[Math.round((.5+Math.random()*(D-1))*10)/10,Math.round((.5+Math.random()*(D-1))*10)/10])};
   const n=P.length,idx=[Math.floor(Math.random()*n)];
   while(idx.length<st.k){
@@ -139,12 +136,12 @@ function build(){
   const K=st.k,ini=initC();
   steps=[];
   if(st.ex){
-    steps.push({ph:'dados',t:st.mix?`Estes são ${st.n} pontos aleatórios. Vamos separá-los em ${K} clusters.`:'Estes são os 8 pontos do exemplo das contas. Vamos separá-los em 3 clusters.'});
+    steps.push({ph:'dados',t:`Estes são ${st.n} pontos de dados. Vamos separá-los em ${K} clusters.`});
   }else{
     steps.push({ph:'dados',t:'Clusterização é uma operação em que, dado um grupo de dados, separamos os pontos em grupos de itens parecidos.'});
     steps.push({ph:'dados',t:`Desta vez, usaremos ${K} clusters.`});
   }
-  const iniTxt={pos:`Os pontos centrais dos ${K} clusters são colocados em localizações aleatórias.`,pts:`Os pontos centrais dos ${K} clusters começam em ${K} pontos sorteados dos dados.`,kpp:`Com K-means++, o primeiro centro é sorteado e os seguintes têm mais chance de cair longe dos já escolhidos.`,ex:'Os 3 centros começam em cima de P1, P4 e P7, como no vídeo das contas.'}[st.ini];
+  const iniTxt={pos:`Os pontos centrais dos ${K} clusters são colocados em localizações aleatórias.`,pts:`Os pontos centrais dos ${K} clusters começam em ${K} pontos sorteados dos dados.`,kpp:`Com K-means++, o primeiro centro é sorteado e os seguintes têm mais chance de cair longe dos já escolhidos.`}[st.ini];
   let C=ini.C;
   steps.push({ph:'inicio',C,idx:ini.idx,t:iniTxt});
   let L=assign(C),it=1;
@@ -159,7 +156,7 @@ function build(){
     L=L2;
     steps.push({ph:'cores',C,L,it,mv,J:inertia(C,L),t:`Recalculamos as distâncias: ${mv===1?'1 ponto trocou':mv+' pontos trocaram'} de cluster.`});
   }
-  i=0;sel=st.ex?2:0;cur=null;
+  i=0;sel=0;cur=null;
   drawStatic();render(true);
 }
 
@@ -232,14 +229,14 @@ function side(s){
 function go(t){const n=Math.max(0,Math.min(steps.length-1,t));const back=n<i;i=n;render(back)}
 function stopAuto(){if(timer){clearInterval(timer);timer=null}$('auto').setAttribute('aria-pressed','false')}
 function setIni(){
-  const o=st.ex&&!st.mix?[['ex','P1, P4 e P7'],['pts','Pontos sorteados'],['kpp','K-means++']]:[['pos','Posições aleatórias'],['pts','Pontos sorteados'],['kpp','K-means++']];
+  const o=[['pos','Posições aleatórias'],['pts','Pontos sorteados'],['kpp','K-means++']];
   if(!o.some(x=>x[0]===st.ini))st.ini=o[0][0];
   $('ini').innerHTML=o.map(x=>`<option value="${x[0]}"${x[0]===st.ini?' selected':''}>${x[1]}</option>`).join('');
 }
 const NMAX=300,KMAX=8;
 function load(){
-  st.mix=!st.fix;st.ex=st.n<=12;D=st.ex?11:10;
-  if(st.fix)P=EX.map(p=>p.slice());else if(st.ex)makeFew();else makePoints();
+  st.ex=st.n<=12;D=st.ex?11:10;
+  if(st.ex)makeFew();else makePoints();
   setIni();build();
 }
 function typed(done){
@@ -248,15 +245,14 @@ function typed(done){
   if(!(n>=0))n=st.n;if(!(k>=0))k=st.k;
   n=clamp(n,2,NMAX);k=clamp(k,2,Math.min(KMAX,n));
   if(done){$('n').value=n;$('k').value=k}
-  if(n!==st.n||k!==st.k){st.n=n;st.k=k;st.fix=false;load()}
+  if(n!==st.n||k!==st.k){st.n=n;st.k=k;load()}
 }
 $('bP').onclick=()=>{stopAuto();go(i+1)};
 $('bV').onclick=()=>{stopAuto();go(i-1)};
 $('bR').onclick=()=>{stopAuto();go(0)};
 for(const id of ['n','k']){$(id).oninput=()=>typed(false);$(id).onchange=()=>typed(true)}
-$('exb').onclick=()=>{st.fix=true;st.n=8;st.k=3;st.ini='ex';$('n').value=8;$('k').value=3;load()};
 $('ini').onchange=()=>{st.ini=$('ini').value;build()};
-$('shuf').onclick=()=>{st.fix=false;load()};
+$('shuf').onclick=load;
 $('auto').onclick=()=>{if(timer){stopAuto();return}if(i===steps.length-1)go(0);$('auto').setAttribute('aria-pressed','true');timer=setInterval(()=>{if(i>=steps.length-1){stopAuto();return}go(i+1)},1500)};
 $('tog').onclick=()=>{showDet=!showDet;$('det').hidden=!showDet;$('tog').textContent=showDet?'Esconder contas':'Mostrar contas';$('tog').setAttribute('aria-expanded',showDet);render(true)};
 const pick=j=>{sel=j;if(!showDet){$('tog').click();return}render(true)};
