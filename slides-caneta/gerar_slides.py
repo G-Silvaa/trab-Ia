@@ -43,7 +43,9 @@ def svg(w, h, corpo, rot, est=""): return f'<svg aria-label="{rot}" width="{w}" 
 
 grade = "".join(f"M{x} 0V1080" for x in range(40, 1920, 40)) + "".join(f"M0 {y}H1920" for y in range(40, 1080, 40))
 PAPEL = svg(1920, 1080, f'<path d="{grade}" stroke="#DCE8F4" stroke-width="2" fill="none"/>', "Papel quadriculado", "left:0;top:0")
-def slide(i, corpo, nota): (OUT / "slides" / f"{i}.html").write_text(f'<section id="{i}">\n{PAPEL}\n{corpo}\n<aside>{nota}</aside>\n</section>\n')
+def slide(i, corpo, nota):
+    assert all(len(v.split("</svg>")[0].encode()) < 51500 for v in corpo.split("<svg")[1:]), f"{i}: SVG acima do limite de 52 KB"
+    (OUT / "slides" / f"{i}.html").write_text(f'<section id="{i}">\n{PAPEL}\n{corpo}\n<aside>{nota}</aside>\n</section>\n')
 def titulo(t): return f'<h2 style="position:absolute;left:128px;top:104px;width:1660px">{t}</h2>'
 
 # 1 capa
@@ -394,6 +396,84 @@ slide("resultado", f'''{titulo("Começando espalhado, acerta mais")}
 </div>''',
 "Um sorteio bem provável do K-means++ é P1, P3 e P7: depois de P1 e P3, o P7 é o mais longe dos dois e tem mais da metade da chance. Como cada centroide já começa perto de um grupo, o algoritmo chega ao mesmo resultado do nosso exemplo em 2 iterações, em vez de 4. Testamos todos os inícios possíveis com esses 8 pontos: o sorteio comum acha os melhores grupos em 82% das vezes, e o K-means++ em 92%. Ele não garante o melhor, porque ainda é sorteio, mas é o padrão do scikit-learn. Depois do começo, o K-Médias roda igual.")
 
+# 16 a 18: escolha do K, limites e resumo
+def km(pts, ini):
+    c, k = [tuple(map(float, p)) for p in ini], None
+    while True:
+        n = [min(range(len(c)), key=lambda j: math.dist(p, c[j])) for p in pts]
+        if n == k: return c, k, sum(math.dist(p, c[j])**2 for p, j in zip(pts, k))
+        k = n; c = [tuple(sum(p[e] for p, j in zip(pts, k) if j == a)/k.count(a) for e in (0, 1)) for a in range(len(c))]
+def silhueta(k):
+    v = []
+    for i, p in enumerate(P):
+        m = {j: [math.dist(p, P[h]) for h in range(8) if k[h] == j and h != i] for j in set(k)}
+        if not m[k[i]]: v.append(0); continue
+        a = sum(m[k[i]])/len(m[k[i]]); b = min(sum(x)/len(x) for j, x in m.items() if j != k[i]); v.append((b-a)/max(a, b))
+    return sum(v)/8
+mk = {k: min((km(P, t) for t in combinations(P, k)), key=lambda z: z[2]) for k in range(1, 7)}
+sil = {k: silhueta(mk[k][1]) for k in range(2, 7)}
+assert max(sil, key=sil.get) == 3
+ex, ey = lambda k: 90+(k-1)*150, lambda v: 600-v*5.2
+g = risco(60, 610, 60, 24) + risco(48, 42, 60, 22) + risco(72, 42, 60, 22) + risco(52, 600, 930, 600) + risco(912, 588, 932, 600) + risco(912, 612, 932, 600)
+g += txt(82, 44, "inércia", 44) + txt(948, 612, "K", 48)
+for k in range(1, 6): g += risco(ex(k), ey(mk[k][2]), ex(k+1), ey(mk[k+1][2]), AZ, 6)
+gk = ""
+for k in range(1, 7):
+    y = ey(mk[k][2]); g += bola(ex(k), y, 11, AZ) + txt(ex(k), 650, str(k), 44, anc="middle"); gk += txt(ex(k)+(24 if k < 3 else 0), y+(14 if k < 3 else 48 if k == 3 else -34), br(mk[k][2]), 40, anc="start" if k < 3 else "middle")
+g += volta(ex(3), ey(mk[3][2])+10, 66, 54, LAR, 6) + txt(ex(3)+40, ey(mk[3][2])-150, "cotovelo: K = 3", 54, LAT) + risco(ex(3)+90, ey(mk[3][2])-134, ex(3)+42, ey(mk[3][2])-64, LAR, 4)
+slide("escolhak", f'''{titulo("Como escolher o K?")}
+{svg(1010, 680, g, "Gráfico à caneta da inércia para K de 1 a 6: cai muito até K igual a 3 e depois cai pouco", "left:128px;top:226px")}
+{svg(1010, 680, gk, "Valores da inércia em cada K, com o cotovelo circulado em K igual a 3", "left:128px;top:226px")}
+<div style="position:absolute;left:1210px;top:236px;width:582px;display:flex;flex-direction:column;gap:10px">
+<h3 style="color:{LAT}">Método do cotovelo</h3>
+<p class="corpo">Rodar com vários K e olhar a inércia. Ela sempre cai; o melhor K é onde ela para de cair rápido.</p>
+<p class="conta" style="padding-bottom:30px">De 2 para 3: {br(mk[2][2])} → {br(mk[3][2])}</p>
+<h3 style="color:{VD}">Silhueta</h3>
+<p class="corpo">Vai de −1 a 1. Quanto maior, mais separados os grupos.</p>
+<p class="conta">K = 2: {br(sil[2])}</p>
+<p class="conta" style="color:{VD}"><b>K = 3: {br(sil[3])} (a maior)</b></p>
+<p class="conta">K = 4: {br(sil[4])}</p>
+</div>''',
+"No K-Médias, quem escolhe o K somos nós. Mas como saber qual é bom? No método do cotovelo, rodamos com vários K e olhamos a inércia. Ela sempre cai quando o K aumenta, porque com um centroide por ponto ela seria zero. Por isso não adianta pegar a menor: procuramos onde a queda fica fraca, como a dobra de um braço. Com os nossos 8 pontos, de K 2 para 3 cai de 51,47 para 14,33, e depois cai pouco. A silhueta confirma: ela mede se cada ponto está bem dentro do seu grupo e longe dos outros, e a maior é com K igual a 3, 0,57.")
+
+anel = [(250+165*math.cos((t+.5)*.3927)+random.uniform(-6,6), 200+165*math.sin((t+.5)*.3927)+random.uniform(-6,6)) for t in range(16)]
+miolo = [(250+q*math.cos((t+.5)*1.5708), 200+q*math.sin((t+.5)*1.5708)) for q in (22, 58) for t in range(4)]
+ca, ka, _ = km(anel+miolo, [(90,200),(410,205)])
+g1 = "".join(bola(*p, 10, [AZ, VM][k]) for p, k in zip(anel+miolo, ka)) + "".join(xis(*c, [AZ, VM][j], 17) for j, c in enumerate(ca))
+gr = [(80,300),(110,262),(150,325),(95,350),(55,335)]; fora = (440, 60)
+md = lambda v: (sum(p[0] for p in v)/len(v), sum(p[1] for p in v)/len(v))
+m0, m1 = md(gr), md(gr+[fora])
+g2 = "".join(bola(*p, 10) for p in gr) + bola(*fora, 12, LAT) + volta(*fora, 32, 29, LAR, 5) + txt(390, 70, "outlier", 46, LAT, "end") + xis(*m0, CINZA, 13) + seta(m0, m1, VM) + xis(*m1, VM) + txt(m1[0]+30, m1[1]+16, "centroide puxado", 42, VM)
+cols3 = ""
+for i, (nome, meio3, prob, saida) in enumerate([
+    ("Grupos não redondos", svg(500, 400, g1, "Um miolo dentro de um anel: o K-Médias corta os dois ao meio em vez de separar miolo e anel", "left:128px;top:306px"), "Ele corta ao meio, em vez de separar o miolo do anel.", "Saída: DBSCAN"),
+    ("Ponto muito fora", svg(500, 400, g2, "Cinco pontos juntos e um muito longe, que puxa o centroide para fora do grupo", "left:693px;top:306px"), "Um ponto só já puxa a média para longe do grupo.", "Saída: tirar o outlier"),
+    ("Escalas diferentes", f'''<div style="position:absolute;left:1258px;top:326px;width:534px;display:flex;flex-direction:column;gap:12px">
+<p class="conta" style="color:{AZ}">Ana: 20 anos, R$ 2.000</p>
+<p class="conta" style="color:{VM}">Bia: 60 anos, R$ 2.100</p>
+<p class="conta" style="padding-top:24px">d = √(40² + 100²)</p>
+<p class="conta">d ≈ <b>{br(math.hypot(40, 100))}</b></p>
+</div>''', "R$ 100 pesam mais que 40 anos de idade.", "Saída: normalizar")]):
+    cx = f"position:absolute;left:{128+i*565}px;width:534px"
+    cols3 += f'''<h3 style="{cx};top:228px">{nome}</h3>
+{meio3}
+<p class="corpo" style="{cx};top:726px">{prob}</p>
+<p class="sub" style="{cx};top:846px;color:{VD}">{saida}</p>
+'''
+slide("limites", f'''{titulo("Onde o K-Médias falha")}
+{cols3}''',
+"O K-Médias não serve para tudo. Primeiro: ele procura grupos compactos, em volta de um centro. Num miolo dentro de um anel, ele corta tudo ao meio; o DBSCAN, que agrupa por densidade, resolve. Segundo: como usa a média, um ponto muito fora, o outlier, puxa o centroide. Dá para tirar esse ponto antes ou usar a mediana, no K-Medianas. Terceiro: a escala. Entre Ana e Bia são 40 anos de diferença e só 100 reais, mas na conta os 100 reais pesam mais. Por isso normalizamos, deixando todas as colunas na mesma escala. E, como vimos, ainda precisamos escolher o K antes.")
+
+itens = [("Agrupa dados sem rótulo em K grupos", AZ), ("Distância, média, repete até ninguém mudar", VM), ("K-means++ começa com centroides espalhados", VD), ("Cotovelo e silhueta ajudam a escolher o K", LAT), ("Cuidado com formato, outlier e escala", INK)]
+slide("resumo", f'''{titulo("Resumo")}
+<div style="position:absolute;left:128px;top:250px;width:1000px;display:flex;flex-direction:column;gap:32px">
+{"".join(f'<p class="sub" style="color:{c}">{i+1}. {t}</p>' for i, (t, c) in enumerate(itens))}
+</div>
+<p style="position:absolute;left:1200px;top:370px;width:560px;text-align:center;font-family:Caveat,cursive;font-size:112px;font-weight:700;line-height:1.1">Perguntas?</p>
+{svg(700, 340, volta(350, 170, 300, 130, LAR, 6), "Círculo à caneta em volta da palavra Perguntas", "left:1130px;top:262px")}
+<p class="peq" style="position:absolute;left:128px;top:800px;width:1664px;font-size:24px"><b>Referências:</b> Lloyd, S. Least squares quantization in PCM. IEEE Trans. Information Theory, 1982. · Arthur, D.; Vassilvitskii, S. k-means++: the advantages of careful seeding. SODA, 2007. · Documentação do scikit-learn: Clustering.</p>''',
+"Resumindo: o K-Médias junta dados parecidos sem ninguém dar a resposta antes. Ele mede a distância, vai para a média e repete até ninguém mudar de grupo. O K-means++ melhora o começo. O cotovelo e a silhueta ajudam a escolher o K. E é preciso cuidado com grupos não redondos, outliers e escalas diferentes. Obrigado! Alguma pergunta?")
+
 (OUT / "deck.css").write_text(f'''section {{ padding: 128px; background: #FDFDFB; color: {INK}; font-family: 'Nunito Sans', Arial, sans-serif; }}
 h1, h2, h3, .sub, .mao {{ font-family: 'Caveat', 'Brush Script MT', cursive; }}
 h1 {{ font-size: 190px; font-weight: 700; line-height: 1; }}
@@ -406,7 +486,7 @@ h3 {{ font-size: 56px; font-weight: 700; line-height: 1.1; }}
 .cab {{ font-size: 32px; font-weight: 600; line-height: 60px; }}
 .cel {{ font-family: 'Caveat', 'Brush Script MT', cursive; font-size: 46px; font-weight: 600; line-height: 60px; }}
 ''')
-ids = ["capa", "simulador", "plano", "distancias", "tabela", "media", "recalcula", "media2", "recalcula2", "media3", "recalcula3", "sorteio", "kmeanspp", "kmeanspp2", "resultado"]
+ids = ["capa", "simulador", "plano", "distancias", "tabela", "media", "recalcula", "media2", "recalcula2", "media3", "recalcula3", "sorteio", "kmeanspp", "kmeanspp2", "resultado", "escolhak", "limites", "resumo"]
 (OUT / "deck.json").write_text(json.dumps({"v":5,"attachments":{},"createdOnFiles":{"v":1,"at":"2026-12-16T16:11:18Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},"title":"K-Médias na caneta","order":ids,"cover":"capa",
- "sections":{"s1":{"description":"Abertura e demonstração no simulador.","start":"capa"},"s2":{"before":None,"description":"Exemplo feito à mão com 8 pontos e 3 centroides.","start":"plano"},"s3":{"description":"K-means++: como começar com centroides melhores.","start":"sorteio"}},
+ "sections":{"s1":{"description":"Abertura e demonstração no simulador.","start":"capa"},"s2":{"before":None,"description":"Exemplo feito à mão com 8 pontos e 3 centroides.","start":"plano"},"s3":{"description":"K-means++: como começar com centroides melhores.","start":"sorteio"},"s4":{"description":"Escolha do K, limites e fechamento.","start":"escolhak"}},
  "faces":{"caveat":{"family":"Caveat","href":"https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap"},"nunito-sans":{"family":"Nunito Sans","href":"https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap"}},"designSystems":[]}, ensure_ascii=False))
