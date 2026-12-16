@@ -103,13 +103,27 @@ slide("plano", f'''{titulo("8 pontos e 3 centroides")}
 # 4 tabela
 RH, TOP, cols = 60, 216, [130,110,110,170,170,170,220]
 br = lambda v: f"{v:.2f}".replace(".", ",")
-lin, circ = "", ""
-for i, p in enumerate(P):
-    d = [math.dist(p, c) for c in C]; k = d.index(min(d))
-    lin += f'<tr><td>P{i+1}</td><td>{p[0]}</td><td>{p[1]}</td>' + "".join(f'<td class="mao" style="color:{COR[j] if j==k else INK}">{"<b>"+br(v)+"</b>" if j==k else br(v)}</td>' for j, v in enumerate(d)) + f'<td class="mao" style="color:{COR[k]}"><b>C{k+1}</b></td></tr>\n'
-    circ += volta(sum(cols)-cols[-1]/2, RH*(i+1.5), 40, 24, COR[k], 3.5)
-tab = f'<table style="position:absolute;left:128px;top:{TOP}px;width:{sum(cols)}px"><tr>' + "".join(f'<th style="width:{w}px">{t}</th>' for w, t in zip(cols, ["Ponto","x","y","DC1","DC2","DC3","Mais perto"])) + f"</tr>\n{lin}</table>"
-cen = f'<table style="position:absolute;left:1300px;top:{TOP}px;width:492px"><tr><th style="width:232px">Centroide</th><th style="width:130px">x</th><th style="width:130px">y</th></tr>\n' + "".join(f'<tr><td class="mao" style="color:{COR[k]}"><b>C{k+1}</b></td><td>{x}</td><td>{y}</td></tr>\n' for k, (x, y) in enumerate(C)) + "</table>"
+def tabela(x0, cols, cab, colunas, cor_cab="#EEF4FB"):
+    """Linhas em SVG e uma caixa de texto por coluna: tudo em posicao fixa, sem depender de <table>."""
+    n, w = len(colunas[0]) + 1, sum(cols)
+    d = f'<path d="M2 2H{w-2}V{RH*n-2}H2Z" fill="#FFFFFF"/><path d="M2 2H{w-2}V{RH}H2Z" fill="{cor_cab}"/>'
+    d += "".join(risco(2, min(max(RH*i, 2), RH*n-2), w-2, min(max(RH*i, 2), RH*n-2), "#7C879B", 2.5, .8) for i in range(n+1))
+    xs = [sum(cols[:i]) for i in range(len(cols)+1)]
+    d += "".join(risco(min(max(x, 2), w-2), 2, min(max(x, 2), w-2), RH*n-2, "#7C879B", 2.5, .8) for x in xs)
+    h = svg(w, RH*n, d, "Linhas da tabela", f"left:{x0}px;top:{TOP}px")
+    for x, cw, t, col in zip(xs, cols, cab, colunas):
+        caixa = f"position:absolute;left:{x0+x}px;width:{cw}px;text-align:center;white-space:nowrap"
+        h += f'\n<p class="cab" style="{caixa};top:{TOP}px">{t}</p>\n<p class="cel" style="{caixa};top:{TOP+RH}px">' + "<br>".join(col) + "</p>"
+    return h
+pinta = lambda t, k: f'<span style="color:{COR[k]};font-weight:700">{t}</span>'
+D = [[math.dist(p, c) for c in C] for p in P]
+K = [d.index(min(d)) for d in D]
+tab = tabela(128, cols, ["Ponto","x","y","DC1","DC2","DC3","Mais perto"],
+    [[f"P{i+1}" for i in range(8)], [str(p[0]) for p in P], [str(p[1]) for p in P]]
+    + [[pinta(br(d[j]), j) if K[i] == j else br(d[j]) for i, d in enumerate(D)] for j in range(3)]
+    + [[pinta(f"C{k+1}", k) for k in K]])
+circ = "".join(volta(sum(cols)-cols[-1]/2, RH*(i+1.5), 40, 24, COR[k], 3.5) for i, k in enumerate(K))
+cen = tabela(1300, [232,130,130], ["Centroide","x","y"], [[pinta(f"C{k+1}", k) for k in range(3)], [str(c[0]) for c in C], [str(c[1]) for c in C]])
 def formula():
     s, b, x, g = 100, 92, 6, ""
     def pe(t, sz=s, dy=0, esp=4):
@@ -143,10 +157,8 @@ h3 {{ font-size: 56px; font-weight: 700; line-height: 1.1; }}
 .sub {{ font-size: 56px; font-weight: 600; line-height: 1.1; }}
 .corpo {{ font-size: 34px; line-height: 1.4; }}
 .peq {{ font-size: 28px; line-height: 1.4; color: #47536B; }}
-table {{ border-collapse: collapse; table-layout: fixed; background: #FFFFFF; }}
-th, td {{ height: 60px; padding: 0; border: 2px solid #8A94A6; text-align: center; vertical-align: middle; font-size: 32px; line-height: 1; }}
-th {{ font-weight: 600; background: #EEF4FB; }}
-td.mao {{ font-size: 46px; font-weight: 600; }}
+.cab {{ font-size: 32px; font-weight: 600; line-height: 60px; }}
+.cel {{ font-family: 'Caveat', 'Brush Script MT', cursive; font-size: 46px; font-weight: 600; line-height: 60px; }}
 ''')
 ids = ["capa", "simulador", "plano", "tabela"]
 (OUT / "deck.json").write_text(json.dumps({"v":5,"createdOnFiles":{"v":1,"at":"2026-12-16T16:11:18Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},"title":"K-Médias na caneta","order":ids,"cover":"capa",

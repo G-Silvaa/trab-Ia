@@ -6,7 +6,5 @@ h3 { font-size: 56px; font-weight: 700; line-height: 1.1; }
 .sub { font-size: 56px; font-weight: 600; line-height: 1.1; }
 .corpo { font-size: 34px; line-height: 1.4; }
 .peq { font-size: 28px; line-height: 1.4; color: #47536B; }
-table { border-collapse: collapse; table-layout: fixed; background: #FFFFFF; }
-th, td { height: 60px; padding: 0; border: 2px solid #8A94A6; text-align: center; vertical-align: middle; font-size: 32px; line-height: 1; }
-th { font-weight: 600; background: #EEF4FB; }
-td.mao { font-size: 46px; font-weight: 600; }
+.cab { font-size: 32px; font-weight: 600; line-height: 60px; }
+.cel { font-family: 'Caveat', 'Brush Script MT', cursive; font-size: 46px; font-weight: 600; line-height: 60px; }
