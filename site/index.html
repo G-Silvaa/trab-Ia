@@ -12,7 +12,7 @@
 --bg:#FFFFFF;--card:light-dark(#FFFFFF,#18202e);--ink:light-dark(#1F2937,#E6EBF2);--mut:light-dark(#5B6575,#9AA6B8);
 --line:light-dark(#DCE3EA,#2a3446);--grid:light-dark(#E7EDF5,#222c3d);--gray:light-dark(#8A8F96,#7d8590);
 --top:#3D7FD6;--orange:#D96C00;--green:#15894A;--blue:#2F6FCC;
---c1:#3446C4;--p1:#5868D8;--c2:#B3241C;--p2:#D8382E;--c3:#6F8C14;--p3:#93B526;--c4:#C26A00;--p4:#EB8F1E;--c5:#6B2FB8;--p5:#8E55D6}
+--c1:#3446C4;--p1:#5868D8;--c2:#B3241C;--p2:#D8382E;--c3:#6F8C14;--p3:#93B526;--c4:#C26A00;--p4:#EB8F1E;--c5:#6B2FB8;--p5:#8E55D6;--c6:#0A7C86;--p6:#17A5B0;--c7:#B8327E;--p7:#E0569F;--c8:#6B4423;--p8:#94683F}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 'Nunito Sans',Arial,sans-serif;overflow-x:clip;padding-bottom:110px}
@@ -21,8 +21,9 @@ header h1{margin:0;font-size:22px;font-weight:800}
 main{--w:min(100%,728px,max(300px,calc(100svh - 475px)));max-width:960px;margin:0 auto;padding:16px 16px 24px;display:flex;flex-direction:column;gap:14px}
 .cfg{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center}
 label{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:15px;font-weight:600}
-select,.sm{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;cursor:pointer}
+select,input,.sm{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;cursor:pointer}
 .sm{font-weight:700}
+input{width:84px;font-weight:700;cursor:text}
 .sm[aria-pressed=true]{background:var(--top);color:#fff;border-color:var(--top)}
 .plot{background:var(--card);border:1px solid var(--line);border-radius:6px;width:var(--w);margin:0 auto;aspect-ratio:1;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 svg{display:block;width:100%;height:100%}
@@ -33,7 +34,8 @@ svg{display:block;width:100%;height:100%}
 #side i{width:15px;height:15px;transform:rotate(45deg);grid-row:span 2}
 #side span{font-size:14px;color:var(--mut);font-weight:600}
 #side b{font-size:19px;font-weight:800;white-space:nowrap}
-@media(max-width:700px){#side{width:100%;flex-direction:row;flex-wrap:wrap;justify-content:center}#side div{padding:5px 10px;column-gap:8px}#side b{font-size:16px}}
+#side.many{width:240px;gap:5px}#side.many div{grid-template-columns:14px 1fr auto;padding:5px 10px}#side.many i{width:11px;height:11px;grid-row:auto}#side.many b{font-size:15px}
+@media(max-width:700px){#side,#side.many{width:100%;flex-direction:row;flex-wrap:wrap;justify-content:center}#side div{padding:5px 10px;column-gap:8px}#side b{font-size:16px}}
 #cap{font-size:clamp(19px,2.6vw,23px);font-weight:600;color:var(--ink);margin:0 auto;width:min(100%,calc(var(--w) + 210px));min-height:3.2em}
 @media(min-width:960px){main{--w:min(100%,728px,max(300px,calc(100svh - 372px)))}#cap{width:min(100%,900px);text-align:center;min-height:0}}
 #cap small{display:block;font-size:15px;color:var(--mut);font-weight:600;margin-bottom:2px}
@@ -60,7 +62,7 @@ td.min{font-weight:800}
 .btns button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
 .btns button:disabled{opacity:.45;cursor:default}
 #bR{background:var(--orange)}#bV{background:var(--green)}#bP{background:var(--blue)}
-button:focus-visible,select:focus-visible,tr:focus-visible{outline:3px solid #F5B400;outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid #F5B400;outline-offset:2px}
 @media(max-width:520px){.btns button{font-size:17px;min-height:50px}.btns{grid-template-columns:1fr 1fr 1.6fr}}
 @media (prefers-reduced-motion:reduce){.pt,.ln,#pf{transition:none}}
 </style>
@@ -69,10 +71,11 @@ button:focus-visible,select:focus-visible,tr:focus-visible{outline:3px solid #F5
 <header><h1>K-Médias passo a passo</h1></header>
 <main>
 <div class="cfg">
-<label for="n">Pontos <select id="n"><option value="ex">8 (exemplo)</option><option value="mix">8 (aleatórios)</option><option>30</option><option selected>60</option><option>90</option><option>150</option></select></label>
-<label for="k">Clusters <select id="k"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+<label for="n">Pontos <input id="n" type="number" inputmode="numeric" min="2" max="300" value="60"></label>
+<label for="k">Clusters <input id="k" type="number" inputmode="numeric" min="2" max="8" value="3"></label>
 <label for="ini">Centros iniciais <select id="ini"></select></label>
 <button class="sm" id="shuf">Embaralhar</button>
+<button class="sm" id="exb">Exemplo do vídeo</button>
 <button class="sm" id="auto" aria-pressed="false">Automático</button>
 </div>
 <div class="stage"><div class="plot"><svg id="svg" viewBox="0 0 600 600" role="img" aria-label="Plano com os pontos de dados, os centros dos clusters e as linhas até o centro mais próximo"><g id="gG"></g><g id="gL"></g><g id="gP"></g><g id="gC"></g></svg></div><div id="side" aria-label="Quantidade de pontos em cada cluster"></div></div>
@@ -90,7 +93,7 @@ button:focus-visible,select:focus-visible,tr:focus-visible{outline:3px solid #F5
 </div>
 <script>
 {
-const CC=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)'],PC=['var(--p1)','var(--p2)','var(--p3)','var(--p4)','var(--p5)'];
+const CC=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','var(--c7)','var(--c8)'],PC=['var(--p1)','var(--p2)','var(--p3)','var(--p4)','var(--p5)','var(--p6)','var(--p7)','var(--p8)'];
 const EX=[[2,10],[2,5],[8,4],[5,8],[7,5],[6,4],[1,2],[4,9]];
 const S=600,M=30;
 const $=id=>document.getElementById(id);
@@ -109,11 +112,11 @@ function makePoints(){
   const cs=[];let t=0;
   while(cs.length<st.k&&t<800){t++;const c=[1.8+Math.random()*6.4,1.8+Math.random()*6.4];if(cs.every(d=>dist(c,d)>3.4-st.k*.15))cs.push(c)}
   while(cs.length<st.k)cs.push([1+Math.random()*8,1+Math.random()*8]);
-  P=Array.from({length:st.n},(_,j)=>{const c=cs[j%cs.length];return[Math.round(clamp(c[0]+gauss()*.95,.2,9.8)*10)/10,Math.round(clamp(c[1]+gauss()*.95,.2,9.8)*10)/10]});
+  P=Array.from({length:st.n},(_,j)=>{const c=cs[j%cs.length];return[Math.round(clamp(c[0]+gauss()*(st.k>4?.6:.95),.2,9.8)*10)/10,Math.round(clamp(c[1]+gauss()*(st.k>4?.6:.95),.2,9.8)*10)/10]});
 }
-function makeEight(){
+function makeFew(){
   P=[];
-  while(P.length<8){const p=[1+Math.floor(Math.random()*10),1+Math.floor(Math.random()*10)];if(!P.some(q=>dist(p,q)<1.5))P.push(p)}
+  while(P.length<st.n){const p=[1+Math.floor(Math.random()*10),1+Math.floor(Math.random()*10)];if(!P.some(q=>dist(p,q)<1.5))P.push(p)}
 }
 function initC(){
   if(st.ini==='ex')return{C:[0,3,6].map(j=>P[j].slice()),idx:[0,3,6]};
@@ -136,7 +139,7 @@ function build(){
   const K=st.k,ini=initC();
   steps=[];
   if(st.ex){
-    steps.push({ph:'dados',t:st.mix?`Estes são 8 pontos aleatórios. Vamos separá-los em ${K} clusters.`:'Estes são os 8 pontos do exemplo das contas. Vamos separá-los em 3 clusters.'});
+    steps.push({ph:'dados',t:st.mix?`Estes são ${st.n} pontos aleatórios. Vamos separá-los em ${K} clusters.`:'Estes são os 8 pontos do exemplo das contas. Vamos separá-los em 3 clusters.'});
   }else{
     steps.push({ph:'dados',t:'Clusterização é uma operação em que, dado um grupo de dados, separamos os pontos em grupos de itens parecidos.'});
     steps.push({ph:'dados',t:`Desta vez, usaremos ${K} clusters.`});
@@ -165,7 +168,7 @@ function drawStatic(){
   for(let v=0;v<=D;v++)g+=`<line x1="${sx(v)}" y1="${sy(0)}" x2="${sx(v)}" y2="${sy(D)}" stroke="var(--grid)" stroke-width="1.5"/><line x1="${sx(0)}" y1="${sy(v)}" x2="${sx(D)}" y2="${sy(v)}" stroke="var(--grid)" stroke-width="1.5"/>`;
   if(st.ex)for(let v=0;v<=D;v+=1)g+=`<text x="${sx(v)}" y="${sy(0)+20}" font-size="13" text-anchor="middle" fill="var(--mut)">${v}</text><text x="${sx(0)-8}" y="${sy(v)+4}" font-size="13" text-anchor="end" fill="var(--mut)">${v}</text>`;
   $('gG').innerHTML=g;
-  const r=st.ex?11:Math.max(6,10-P.length/40);
+  const r=st.ex?11:Math.max(4.5,10-P.length/40);
   $('gL').innerHTML=P.map((_,j)=>`<line class="ln" id="l${j}" stroke-width="2.2" opacity="0"/>`).join('');
   $('gP').innerHTML=P.map((p,j)=>`<circle class="pt" id="p${j}" data-j="${j}" cx="${sx(p[0])}" cy="${sy(p[1])}" r="${r}" style="fill:var(--gray)" stroke="var(--card)" stroke-width="1.5"/>`+(st.ex?`<text x="${sx(p[0])+13}" y="${sy(p[1])-12}" font-size="16" font-weight="800" fill="var(--ink)">P${j+1}</text>`:'')).join('');
   $('gC').innerHTML=Array.from({length:st.k},(_,k)=>`<g id="c${k}" style="opacity:0"><rect x="-10" y="-10" width="20" height="20" transform="rotate(45)" fill="${CC[k]}" stroke="var(--card)" stroke-width="2"/></g>`).join('');
@@ -220,9 +223,10 @@ function detail(s){
   d.innerHTML=`<h3>Distância de cada ponto a cada centro</h3><div class="scroll"><table><thead><tr><th>Ponto</th>${s.C.map((_,k)=>`<th>DC${k+1}</th>`).join('')}<th>Cluster</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Clique numa linha ou num ponto do plano para ver a conta.</p><div class="grp"><b>P${sel+1} ${xy(p)}</b>${calc}<p style="margin:6px 0 0">Menor distância: <b style="color:${CC[s.L[sel]]}">C${s.L[sel]+1}</b>.</p></div>${s.J!=null?`<p class="hint">Inércia (soma das distâncias²): <b>${fx(s.J)}</b></p>`:''}`;
 }
 
-const NM=['azul','vermelho','verde','laranja','roxo'];
+const NM=['azul','vermelho','verde','laranja','roxo','turquesa','rosa','marrom'];
 function side(s){
   const on=s.L&&s.ph!=='linhas';
+  $('side').className=st.k>5?'many':'';
   $('side').innerHTML=Array.from({length:st.k},(_,k)=>{const n=on?s.L.filter(v=>v===k).length:0;return `<div><i style="background:${s.C?CC[k]:'var(--gray)'}"></i><span>Centroide ${NM[k]}</span><b>${on?n+(n===1?' ponto':' pontos'):'—'}</b></div>`}).join('');
 }
 function go(t){const n=Math.max(0,Math.min(steps.length-1,t));const back=n<i;i=n;render(back)}
@@ -232,26 +236,34 @@ function setIni(){
   if(!o.some(x=>x[0]===st.ini))st.ini=o[0][0];
   $('ini').innerHTML=o.map(x=>`<option value="${x[0]}"${x[0]===st.ini?' selected':''}>${x[1]}</option>`).join('');
 }
+const NMAX=300,KMAX=8;
 function load(){
-  const v=$('n').value;st.mix=v==='mix';st.ex=v==='ex'||st.mix;
-  if(st.mix){D=11;st.k=+$('k').value;$('k').disabled=false;makeEight()}
-  else if(st.ex){D=11;P=EX.map(p=>p.slice());st.k=3;$('k').value='3';$('k').disabled=true}
-  else{D=10;st.n=+v;st.k=+$('k').value;$('k').disabled=false;makePoints()}
+  st.mix=!st.fix;st.ex=st.n<=12;D=st.ex?11:10;
+  if(st.fix)P=EX.map(p=>p.slice());else if(st.ex)makeFew();else makePoints();
   setIni();build();
+}
+function typed(done){
+  let n=parseInt($('n').value,10),k=parseInt($('k').value,10);
+  if(!done&&!(n>=2&&n<=NMAX&&k>=2&&k<=KMAX))return;
+  if(!(n>=0))n=st.n;if(!(k>=0))k=st.k;
+  n=clamp(n,2,NMAX);k=clamp(k,2,Math.min(KMAX,n));
+  if(done){$('n').value=n;$('k').value=k}
+  if(n!==st.n||k!==st.k){st.n=n;st.k=k;st.fix=false;load()}
 }
 $('bP').onclick=()=>{stopAuto();go(i+1)};
 $('bV').onclick=()=>{stopAuto();go(i-1)};
 $('bR').onclick=()=>{stopAuto();go(0)};
-$('n').onchange=load;$('k').onchange=load;
+for(const id of ['n','k']){$(id).oninput=()=>typed(false);$(id).onchange=()=>typed(true)}
+$('exb').onclick=()=>{st.fix=true;st.n=8;st.k=3;st.ini='ex';$('n').value=8;$('k').value=3;load()};
 $('ini').onchange=()=>{st.ini=$('ini').value;build()};
-$('shuf').onclick=()=>{if($('n').value==='ex')$('n').value='mix';load()};
+$('shuf').onclick=()=>{st.fix=false;load()};
 $('auto').onclick=()=>{if(timer){stopAuto();return}if(i===steps.length-1)go(0);$('auto').setAttribute('aria-pressed','true');timer=setInterval(()=>{if(i>=steps.length-1){stopAuto();return}go(i+1)},1500)};
 $('tog').onclick=()=>{showDet=!showDet;$('det').hidden=!showDet;$('tog').textContent=showDet?'Esconder contas':'Mostrar contas';$('tog').setAttribute('aria-expanded',showDet);render(true)};
 const pick=j=>{sel=j;if(!showDet){$('tog').click();return}render(true)};
 $('gP').addEventListener('click',e=>{const j=e.target.dataset?.j;if(j!=null)pick(+j)});
 $('det').addEventListener('click',e=>{const r=e.target.closest('tr[data-j]');if(r)pick(+r.dataset.j)});
 $('det').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-j]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+r.dataset.j)}});
-document.addEventListener('keydown',e=>{if(e.target.closest('select,button,tr'))return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();stopAuto();go(i+1)}if(e.key==='ArrowLeft'){stopAuto();go(i-1)}});
+document.addEventListener('keydown',e=>{if(e.target.closest('select,input,button,tr'))return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();stopAuto();go(i+1)}if(e.key==='ArrowLeft'){stopAuto();go(i-1)}});
 load();
 }
 </script>
