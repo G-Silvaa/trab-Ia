@@ -100,7 +100,52 @@ slide("plano", f'''{titulo("8 pontos e 3 centroides")}
 </div>''',
 "Temos 8 pontos, cada um com x e y. Como K é 3, sorteamos 3 desses pontos para serem os centroides iniciais: P1 virou C1, P4 virou C2 e P7 virou C3. Agora precisamos saber de qual centroide cada ponto está mais perto.")
 
-# 4 tabela
+# 4 formulas de distancia
+def escrita(partes, s, w, h, rot, est, raiz=False):
+    """Escreve uma formula; "_2" vira indice e "^2" vira expoente."""
+    b, x, g = h*.68, 4, ""
+    for t in partes:
+        if t == "RAIZ": ini = x; x += s*.5; continue
+        sz, dy, esp = (s*.54, s*.18, s*.06) if t[0] == "_" else (s*.54, -s*.44, s*.08) if t[0] == "^" else (s, 0, s*(.16 if t in "=+-" else .04))
+        t = t.lstrip("_^")
+        if t in "=+-": x += s*.1
+        if t == "|": g += risco(x+s*.08, b-s*.62, x+s*.08, b+s*.16, w=s*.045, t=.6); x += s*.2; continue
+        g += txt(x, b, t, sz) if not dy else txt(x, b+dy, t, sz); x += larg(t, sz) + esp
+    if raiz: g += curva([(ini,b-s*.18),(ini+s*.12,b-s*.26),(ini+s*.14,b-s*.24),(ini+s*.27,b+s*.2),(ini+s*.28,b+s*.2),(ini+s*.45,b-s*.8),(ini+s*.47,b-s*.82),(ini+s*3,b-s*.84),(x-s,b-s*.82),(x,b-s*.84)], INK, s*.05)
+    assert x <= w, (rot, x, w)
+    return svg(w, h, g, rot, est)
+def dif(v): return [v, "_2", "-", v, "_1"]
+eu = ["d", "=", "RAIZ", "(", *dif("x"), ")", "^2", "+", "(", *dif("y"), ")", "^2"]
+ma = ["d", "=", "|", *dif("x"), "|", "+", "|", *dif("y"), "|"]
+ch = ["d", "=", "max(", "|", *dif("x"), "|", ",", "|", *dif("y"), "|", ")"]
+def mini(tipo, cor):
+    a, b = (150, 40), (330, 280)   # C2 em cima a esquerda, P3 embaixo a direita
+    q = (a[0], b[1]); fraco = "#9AA5B8"
+    g = ""
+    if tipo == 0: g += risco(*a, *b, cor, 7)
+    if tipo: g += risco(*a, *q, cor, 7) + txt(116, 175, "4", 50, cor, "middle")
+    if tipo: g += risco(*q, *b, cor if tipo == 1 else fraco, 7 if tipo == 1 else 4) + txt(240, 322, "3", 50, cor if tipo == 1 else fraco, "middle")
+    return g + xis(*a, VM, 14) + bola(*b, 12) + txt(176, 50, "C2", 46, VM) + txt(352, 292, "P3", 46)
+col = ""
+for i, (nome, partes, rot, resumo, conta, cor) in enumerate([
+    ("Euclidiana", eu, "d é a raiz de x2 menos x1 ao quadrado mais y2 menos y1 ao quadrado", "Linha reta", "√(3² + 4²) = √25 = <b>5</b>", VD),
+    ("Manhattan", ma, "d é o módulo de x2 menos x1 mais o módulo de y2 menos y1", "Anda como em quarteirões", "3 + 4 = <b>7</b>", INK),
+    ("Chebyshev", ch, "d é o maior entre o módulo de x2 menos x1 e o módulo de y2 menos y1", "Só conta o maior lado", "max(3, 4) = <b>4</b>", INK)]):
+    x = 152 + i*560; cx = f"position:absolute;left:{x}px;width:500px"
+    col += f'''<h3 style="{cx};top:236px;color:{cor}">{nome}</h3>
+<p class="corpo" style="{cx};top:302px">{resumo}</p>
+{svg(500, 330, mini(i, cor), f"Desenho do caminho entre C2 e P3 na distância {nome}", f"left:{x}px;top:364px")}
+{escrita(partes, 56, 500, 100, rot, f"left:{x}px;top:692px", raiz=i == 0)}
+<p class="sub" style="{cx};top:800px;color:{cor}">{conta}</p>
+'''
+q = [(128,222),(380,217),(636,221),(652,236),(655,540),(651,866),(636,880),(380,883),(142,879),(128,864),(124,540),(127,240),(140,219),(170,214)]
+quadro = svg(1920, 1080, curva(q, VD, 6), "Quadro à caneta destacando a distância euclidiana", "left:0;top:0")
+slide("distancias", f'''{titulo("Como medir a distância de P3 até C2?")}
+{quadro}
+{col}<p class="corpo" style="position:absolute;left:128px;top:916px;width:1664px"><b style="color:{VD}">Vamos usar a euclidiana:</b> é a do K-Médias padrão, porque combina com a média.</p>''',
+"Para saber qual centroide está mais perto, precisamos medir distância, e existe mais de uma fórmula. Usamos o mesmo exemplo nas três: P3 (8, 4) até C2 (5, 8), que dá 3 de diferença em x e 4 em y. A euclidiana é a linha reta: raiz de 9 mais 16, que é 5. A Manhattan anda como num quarteirão, somando os lados: 7. A Chebyshev pega só o maior lado: 4. Vamos usar a euclidiana, que é a do K-Médias padrão, porque a média é o ponto que deixa a soma das distâncias euclidianas ao quadrado a menor possível. Com Manhattan, o centro certo seria a mediana, e o método se chama K-Medianas. Na próxima tabela, todas as contas são com a euclidiana; esse 5,00 do P3 até o C2 aparece lá.")
+
+# 5 tabela
 RH, TOP, cols = 60, 216, [130,110,110,170,170,170,220]
 br = lambda v: f"{v:.2f}".replace(".", ",")
 def tabela(x0, cols, cab, colunas, cor_cab="#EEF4FB"):
@@ -160,7 +205,7 @@ h3 {{ font-size: 56px; font-weight: 700; line-height: 1.1; }}
 .cab {{ font-size: 32px; font-weight: 600; line-height: 60px; }}
 .cel {{ font-family: 'Caveat', 'Brush Script MT', cursive; font-size: 46px; font-weight: 600; line-height: 60px; }}
 ''')
-ids = ["capa", "simulador", "plano", "tabela"]
+ids = ["capa", "simulador", "plano", "distancias", "tabela"]
 (OUT / "deck.json").write_text(json.dumps({"v":5,"createdOnFiles":{"v":1,"at":"2026-12-16T16:11:18Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},"title":"K-Médias na caneta","order":ids,"cover":"capa",
  "sections":{"s1":{"description":"Abertura e demonstração no simulador.","start":"capa"},"s2":{"description":"Exemplo feito à mão com 8 pontos e 3 centroides.","start":"plano"}},
  "faces":{"caveat":{"family":"Caveat","href":"https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap"},"nunito-sans":{"family":"Nunito Sans","href":"https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap"}},"designSystems":[]}, ensure_ascii=False))
