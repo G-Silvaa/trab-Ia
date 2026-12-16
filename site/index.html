@@ -71,7 +71,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{o
 <header><h1>K-Médias passo a passo</h1></header>
 <main>
 <div class="cfg">
-<label for="n">Pontos <input id="n" type="number" inputmode="numeric" min="2" max="300" value="60"></label>
+<label for="n">Pontos <input id="n" type="number" inputmode="numeric" min="2" max="300" value="8"></label>
 <label for="k">Clusters <input id="k" type="number" inputmode="numeric" min="2" max="8" value="3"></label>
 <label for="ini">Centros iniciais <select id="ini"></select></label>
 <button class="sm" id="shuf">Embaralhar</button>
@@ -101,7 +101,7 @@ const xy=p=>`(${num(p[0])}; ${num(p[1])})`;
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let D=10,P=[],steps=[],i=0,sel=0,cur=null,anim=0,timer=null,showDet=false;
-const st={ex:false,n:60,k:3,ini:'pos'};
+const st={ex:false,n:8,k:3,ini:'pos'};
 const sx=x=>M+x*(S-2*M)/D, sy=y=>S-M-y*(S-2*M)/D;
 
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
