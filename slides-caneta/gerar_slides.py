@@ -347,6 +347,30 @@ slide("kmeanspp", f'''{titulo("K-means++: sorteia longe do que já tem")}
 </div>''',
 "O K-means++ só muda o começo. O primeiro centroide é sorteado normalmente; aqui saiu o P1. Depois, para cada ponto, calculamos a distância até o centroide e elevamos ao quadrado. Essa é a chance de ele ser o próximo: quanto mais longe, maior. O P3 está a 72 e a soma é 282, então a chance dele é 25,5%. O P8, que está do lado do P1, só tem 1,8%. Para o terceiro centroide repetimos a conta, usando a distância até o centroide mais perto. Foi proposto por Arthur e Vassilvitskii em 2007.")
 
+D2v = d2([0, 2]); S2 = sum(D2v); mx2 = max(D2v)
+perto = [min((0, 1), key=lambda j: math.dist(P[i], P[(0, 2)[j]])) for i in range(8)]
+h2 = "".join(f'<circle cx="{X(P[i][0]):.0f}" cy="{Y(P[i][1]):.0f}" r="{6*math.sqrt(D2v[i]):.0f}" fill="#F6C9A0" fill-opacity="0.7"/>' for i in range(8) if D2v[i])
+for i, (x, y) in enumerate(P):
+    if not D2v[i]: continue
+    a = P[(0, 2)[perto[i]]]
+    h2 += risco(X(x), Y(y), X(a[0]), Y(a[1]), COR[perto[i]], 2.5, .8)
+for i, (x, y) in enumerate(P):
+    if D2v[i]: h2 += bola(X(x), Y(y), 9) + (txt(X(x)-16, Y(y)+34, f"P{i+1}", 40, anc="end") if i in (5, 1) else txt(X(x)+15, Y(y)-10, f"P{i+1}", 40))
+h2 += xis(X(2), Y(10), AZ) + volta(X(2), Y(10), 34, 30, AZ) + txt(X(2)+46, Y(10)-14, "C1 = P1", 46, AZ)
+h2 += xis(X(8), Y(4), VM) + volta(X(8), Y(4), 34, 30, VM) + txt(X(8)+46, Y(4)+12, "C2 = P3", 46, VM)
+f2 = lambda t, i: f'<span style="color:{LAT};font-weight:700">{t}</span>' if D2v[i] == mx2 else t
+tp2 = tabela(1262, [110, 170, 100, 150], ["Ponto", "Mais perto", "D²", "Chance"], [[f2(f"P{i+1}", i) for i in range(8)], [pinta(f"C{j+1}", j) for j in perto], [f2(str(v), i) for i, v in enumerate(D2v)], [f2(pc(v/S2), i) if v else "–" for i, v in enumerate(D2v)]])
+assert (D2v[6], S2) == (53, 102)
+slide("kmeanspp2", f'''{titulo("O 3º centroide: longe dos dois")}
+{svg(W, H, eixos, "Eixos x e y desenhados à caneta, de 0 a 10", "left:128px;top:208px")}
+{svg(W, H, h2, "C1 em P1 e C2 em P3. Cada ponto está ligado ao centroide mais perto, e o P7 tem o maior círculo laranja", "left:128px;top:208px")}
+{tp2}
+<div style="position:absolute;left:1262px;top:784px;width:530px;display:flex;flex-direction:column;gap:6px">
+<p class="conta">P7: 53 ÷ {S2} = <b style="color:{LAT}">{pc(53/S2)}</b></p>
+<p class="corpo">D = distância até o mais perto</p>
+</div>''',
+"Saiu o P3, que tinha a maior chance, e ele virou o C2. Para o terceiro, fazemos a mesma conta, mas agora cada ponto usa a distância até o centroide mais perto dele, C1 ou C2. P5 e P6 tinham chance alta antes, mas agora estão do lado do C2, então a chance deles quase some. O P7 está longe dos dois: 53 de 102, que dá 52%. O mais provável é sair o P7. Com três centroides escolhidos, o K-Médias roda igual ao que já vimos.")
+
 esc = (0, 2, 6); q = roda(esc); assert q["J"] < otimo + 1e-6 and q["n"] == 2
 D3 = d2([0, 2]); assert D3[6] == max(D3)
 g = "".join(bola(X(x), Y(y), 11, COR[q["k"][i]]) for i, (x, y) in enumerate(P))
@@ -382,7 +406,7 @@ h3 {{ font-size: 56px; font-weight: 700; line-height: 1.1; }}
 .cab {{ font-size: 32px; font-weight: 600; line-height: 60px; }}
 .cel {{ font-family: 'Caveat', 'Brush Script MT', cursive; font-size: 46px; font-weight: 600; line-height: 60px; }}
 ''')
-ids = ["capa", "simulador", "plano", "distancias", "tabela", "media", "recalcula", "media2", "recalcula2", "media3", "recalcula3", "sorteio", "kmeanspp", "resultado"]
+ids = ["capa", "simulador", "plano", "distancias", "tabela", "media", "recalcula", "media2", "recalcula2", "media3", "recalcula3", "sorteio", "kmeanspp", "kmeanspp2", "resultado"]
 (OUT / "deck.json").write_text(json.dumps({"v":5,"attachments":{},"createdOnFiles":{"v":1,"at":"2026-12-16T16:11:18Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},"title":"K-Médias na caneta","order":ids,"cover":"capa",
  "sections":{"s1":{"description":"Abertura e demonstração no simulador.","start":"capa"},"s2":{"before":None,"description":"Exemplo feito à mão com 8 pontos e 3 centroides.","start":"plano"},"s3":{"description":"K-means++: como começar com centroides melhores.","start":"sorteio"}},
  "faces":{"caveat":{"family":"Caveat","href":"https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap"},"nunito-sans":{"family":"Nunito Sans","href":"https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap"}},"designSystems":[]}, ensure_ascii=False))
