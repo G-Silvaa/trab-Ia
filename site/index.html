@@ -8,12 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#EEF2F6,#0f1520);--card:light-dark(#FFFFFF,#18202e);--ink:light-dark(#1F2937,#E6EBF2);--mut:light-dark(#5B6575,#9AA6B8);
+:root{color-scheme:light;
+--bg:#FFFFFF;--card:light-dark(#FFFFFF,#18202e);--ink:light-dark(#1F2937,#E6EBF2);--mut:light-dark(#5B6575,#9AA6B8);
 --line:light-dark(#DCE3EA,#2a3446);--grid:light-dark(#E7EDF5,#222c3d);--gray:light-dark(#8A8F96,#7d8590);
 --top:#3D7FD6;--orange:#D96C00;--green:#15894A;--blue:#2F6FCC;
 --c1:#3446C4;--p1:#5868D8;--c2:#B3241C;--p2:#D8382E;--c3:#6F8C14;--p3:#93B526;--c4:#C26A00;--p4:#EB8F1E;--c5:#6B2FB8;--p5:#8E55D6}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 'Nunito Sans',Arial,sans-serif;overflow-x:clip;padding-bottom:110px}
@@ -53,7 +52,7 @@ td.min{font-weight:800}
 .calc{font-family:'Times New Roman',Georgia,serif;font-size:18px;margin:6px 0 0}
 .hint{color:var(--mut);font-size:14px;margin:8px 0 0}
 .grp{padding:10px 0;border-bottom:1px solid var(--line)}.grp:last-child{border:0}
-.bar{position:fixed;left:0;right:0;bottom:0;background:light-dark(rgba(238,242,246,.94),rgba(15,21,32,.94));padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#FFFFFF;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .prog{height:5px;background:var(--grid);border-radius:9px;max-width:1000px;margin:0 auto 8px;overflow:hidden}
 #pf{height:100%;width:0;background:var(--blue);transition:width .3s}
 .btns{display:grid;grid-template-columns:1fr 1fr 2.2fr;gap:10px;max-width:1000px;margin:0 auto}
