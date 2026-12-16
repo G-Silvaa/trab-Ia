@@ -75,7 +75,7 @@ slide("simulador", f'''{titulo("Vendo o K-Médias funcionar")}
 <p class="sub" style="color:{VD}">3. O centroide anda para a média</p>
 <p class="sub">4. Repete até parar</p>
 </div>
-<p class="corpo" style="position:absolute;left:128px;top:912px;width:1660px">Acesse: <b>[link da Vercel]</b></p>''',
+<p class="corpo" style="position:absolute;left:128px;top:912px;width:1660px">Acesse: <a href="https://trab-ia-site.vercel.app/" style="color:{AZ};font-weight:700">trab-ia-site.vercel.app</a></p>''',
 "Abrir o simulador e ir clicando em Passo. Usar 8 pontos, 3 clusters e Centros iniciais em Pontos sorteados. Depois digitar 60 pontos para mostrar que funciona igual com mais dados.")
 
 # 3 plano

@@ -8,7 +8,9 @@ Apresentação sobre o algoritmo **K-Médias (K-Means)** para a nota 4 da discip
 
 ## Simulador
 
-[`site/index.html`](site/index.html) mostra o K-Médias passo a passo: dá para escolher quantos pontos e quantos clusters. É só baixar o arquivo e abrir no navegador.
+[`site/index.html`](site/index.html) mostra o K-Médias passo a passo: dá para escolher quantos pontos e quantos clusters.
+
+🔗 **[Abrir o simulador](https://trab-ia-site.vercel.app/)**
 
 ![Tela do simulador](slides-caneta/simulador.png)
 
