@@ -64,7 +64,7 @@ slide("capa", f'''<div style="position:absolute;left:128px;top:300px;width:900px
 <p class="peq">18 de dezembro de 2026</p>
 </div>
 {svg(700, 720, g, "Desenho à caneta: três grupos de pontos, azul, vermelho e verde, cada um circulado e com um X no centroide", "left:1090px;top:180px")}''',
-"Boa tarde! Nosso tema é o K-Médias, ou K-Means: um algoritmo que junta dados parecidos em K grupos sem que ninguém diga antes qual é o grupo de cada um.")
+"Olá, pessoal! Nosso tema é o K-Médias, ou K-Means: um algoritmo que junta dados parecidos em K grupos sem que ninguém diga antes qual é o grupo de cada um.")
 
 # 2 site
 slide("simulador", f'''{titulo("Vendo o K-Médias funcionar")}
