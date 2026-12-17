@@ -18,7 +18,9 @@ Apresentação sobre o algoritmo **K-Médias (K-Means)** para a nota 4 da discip
 
 | Caminho | O que é |
 |---|---|
-| [`relatorio.md`](relatorio.md) | Relatório curto sobre o tema |
+| [`nota-de-aula.pdf`](nota-de-aula.pdf) | Relatório em formato de nota de aula (PDF para entregar) |
+| [`nota-de-aula.html`](nota-de-aula.html) | Código-fonte da nota de aula (o PDF é gerado a partir dele pelo Chrome) |
+| [`relatorio.md`](relatorio.md) | Primeira versão do relatório, mais curta |
 | [`gerar_figuras.py`](gerar_figuras.py) | Script que gera todas as figuras da apresentação e do relatório |
 | [`figuras/`](figuras/) | Figuras geradas (PNG e GIF) |
 | [`slides-caneta.pdf`](slides-caneta.pdf) | Apresentação em PDF |
