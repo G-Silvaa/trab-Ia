@@ -100,8 +100,5 @@ Todas as figuras deste relatório foram geradas pela equipe com o script `gerar_
 
 ## Referências
 
-- ARTHUR, D.; VASSILVITSKII, S. k-means++: the advantages of careful seeding. In: *Proceedings of the 18th Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)*, 2007.
-- BISHOP, C. M. *Pattern Recognition and Machine Learning*. Springer, 2006. Capítulo 9.
-- GÉRON, A. *Mãos à Obra: Aprendizado de Máquina com Scikit-Learn, Keras e TensorFlow*. Alta Books.
-- LLOYD, S. Least squares quantization in PCM. *IEEE Transactions on Information Theory*, v. 28, n. 2, p. 129–137, 1982.
-- SCIKIT-LEARN. Clustering: K-Means. Documentação oficial. Disponível em: https://scikit-learn.org/stable/modules/clustering.html#k-means
+- BORGES, J. H. G. *Algoritmo K-Means. Passo a passo, com animação e cálculos!* Videoaula (adaptação para o português da aula de S. Mirzaei). YouTube. Disponível em: https://www.youtube.com/watch?v=KN44-5oXZ7w. Acesso em: 17 dez. 2026.
+- MIRZAEI, S. *Unsupervised Learning: K-Mean Clustering*. Videoaula. California State Polytechnic University. YouTube. Disponível em: https://www.youtube.com/watch?v=_S5tvagaQRU. Acesso em: 17 dez. 2026.

@@ -65,7 +65,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent Esta nota apresenta o algoritmo K-Médias (\textit{K-Means}), o método de agrupamento mais usado na prática. Começamos pelo problema que ele resolve, descrevemos o algoritmo e o executamos à mão em um conjunto de oito pontos. Em seguida discutimos a função que o método minimiza, por que ele sempre converge, a inicialização K-means++, a escolha do número de grupos, as limitações do método e algumas aplicações. Ao final há exercícios com respostas.
+\noindent Esta nota apresenta o algoritmo K-Médias (\textit{K-Means}), o método de agrupamento mais usado na prática. Começamos pelo problema que ele resolve, descrevemos o algoritmo e o executamos à mão em um conjunto de oito pontos. Em seguida discutimos a função que o método minimiza, por que ele sempre converge, a inicialização K-means++, a escolha do número de grupos, as limitações do método e algumas aplicações. Ao final há exercícios com respostas. A forma de apresentar o conteúdo, com um exemplo resolvido passo a passo, foi inspirada na aula de Mirzaei~\cite{mirzaei}, na adaptação para o português de Borges~\cite{borges}. Naquela aula a medida de distância é outra; aqui usamos a distância euclidiana, que é a do K-Médias padrão.
 \end{abstract}
 
 % ---------------------------------------------------------------
@@ -109,7 +109,7 @@ O K-Médias usa a distância euclidiana. A escolha tem um motivo: a média de um
 % ---------------------------------------------------------------
 \section{O algoritmo}
 
-O algoritmo clássico foi proposto por Lloyd~\cite{lloyd} e alterna dois passos até que nenhum ponto mude de grupo (Algoritmo~\ref{alg:kmeans}). De forma resumida, cada ponto escolhe o centroide mais próximo e cada centroide vai para o meio dos seus pontos.
+O algoritmo clássico foi proposto por Lloyd e alterna dois passos até que nenhum ponto mude de grupo (Algoritmo~\ref{alg:kmeans}). De forma resumida, cada ponto escolhe o centroide mais próximo e cada centroide vai para o meio dos seus pontos.
 
 \begin{algorithm}[H]
 \caption{K-Médias (algoritmo de Lloyd)}
@@ -266,7 +266,7 @@ Se, no exemplo da Seção~\ref{sec:exemplo}, o sorteio tivesse escolhido $P_1$, 
   \label{fig:inicializacao}
 \end{figure}
 
-O K-means++~\cite{kmeanspp} altera apenas a escolha dos centroides iniciais, de forma que eles tendam a ficar espalhados. O primeiro centroide é sorteado ao acaso entre os pontos. Para escolher cada um dos seguintes, calcula-se, para todo ponto, o quadrado $D^2$ da distância até o centroide mais próximo já escolhido, e sorteia-se o próximo centroide com probabilidade proporcional a $D^2$. Depois de escolhidos os $K$ centroides, o algoritmo segue normalmente.
+O K-means++ altera apenas a escolha dos centroides iniciais, de forma que eles tendam a ficar espalhados. O primeiro centroide é sorteado ao acaso entre os pontos. Para escolher cada um dos seguintes, calcula-se, para todo ponto, o quadrado $D^2$ da distância até o centroide mais próximo já escolhido, e sorteia-se o próximo centroide com probabilidade proporcional a $D^2$. Depois de escolhidos os $K$ centroides, o algoritmo segue normalmente.
 
 Nos oito pontos do exemplo, suponha que o primeiro sorteado seja $P_1$. A soma dos $D^2$ é 282, e as chances de cada ponto ser o segundo centroide estão na Tabela~\ref{tab:pp1}. A de $P_3$, por exemplo, é $72/282\approx 25,5\%$.
 
@@ -300,7 +300,7 @@ Se o sorteado for $P_3$, o mais provável, cada ponto passa a usar a distância 
   \end{tabular}
 \end{table}
 
-Partindo de $P_1$, $P_3$ e $P_7$, um em cada região do plano, o algoritmo chega aos mesmos grupos do exemplo em duas iterações, em vez de quatro. Testando todos os inícios possíveis nesses oito pontos, o sorteio simples chega ao melhor agrupamento em cerca de 82\% dos casos, e o K-means++ em cerca de 92\%. Como o K-means++ continua sendo um sorteio, é comum também rodar o algoritmo várias vezes e ficar com a execução de menor inércia. No scikit-learn~\cite{sklearn}, o K-means++ é a inicialização padrão, e o número de execuções é definido pelo parâmetro \texttt{n\_init}.
+Partindo de $P_1$, $P_3$ e $P_7$, um em cada região do plano, o algoritmo chega aos mesmos grupos do exemplo em duas iterações, em vez de quatro. Testando todos os inícios possíveis nesses oito pontos, o sorteio simples chega ao melhor agrupamento em cerca de 82\% dos casos, e o K-means++ em cerca de 92\%. Como o K-means++ continua sendo um sorteio, é comum também rodar o algoritmo várias vezes e ficar com a execução de menor inércia. No scikit-learn, o K-means++ é a inicialização padrão, e o número de execuções é definido pelo parâmetro \texttt{n\_init}.
 
 % ---------------------------------------------------------------
 \section{Escolha do número de grupos}
@@ -309,7 +309,7 @@ O valor de $K$ precisa ser definido antes de rodar o algoritmo, e não adianta e
 
 No \emph{método do cotovelo}, o algoritmo é executado para vários valores de $K$ e a inércia é traçada em função de $K$. A curva cai depressa enquanto $K$ é menor que o número natural de grupos e depois passa a cair devagar. Escolhe-se o $K$ no ponto de dobra da curva.
 
-O \emph{coeficiente de silhueta}~\cite{silhueta} avalia cada ponto individualmente. Sejam $a$ a distância média do ponto aos demais pontos do seu grupo e $b$ a distância média aos pontos do grupo vizinho mais próximo. A silhueta do ponto é
+O \emph{coeficiente de silhueta} avalia cada ponto individualmente. Sejam $a$ a distância média do ponto aos demais pontos do seu grupo e $b$ a distância média aos pontos do grupo vizinho mais próximo. A silhueta do ponto é
 \begin{equation}
   s=\frac{b-a}{\max(a,b)} ,
 \end{equation}
@@ -354,7 +354,7 @@ Outro cuidado é a escala das variáveis. Considere duas pessoas, uma com 20 ano
   \label{fig:limitacoes}
 \end{figure}
 
-Para esses casos há outros métodos (Figura~\ref{fig:alternativas}). O DBSCAN agrupa pontos que estão em regiões densas: encontra grupos de qualquer formato, não precisa de $K$ e marca pontos isolados como ruído. Os modelos de mistura de gaussianas (GMM) representam cada grupo como uma distribuição gaussiana, que pode ter formato de elipse, e dão a probabilidade de cada ponto pertencer a cada grupo. O K-Médias pode ser visto como um caso particular do GMM, com grupos esféricos de mesma variância e em que cada ponto pertence a um único grupo~\cite{bishop}.
+Para esses casos há outros métodos (Figura~\ref{fig:alternativas}). O DBSCAN agrupa pontos que estão em regiões densas: encontra grupos de qualquer formato, não precisa de $K$ e marca pontos isolados como ruído. Os modelos de mistura de gaussianas (GMM) representam cada grupo como uma distribuição gaussiana, que pode ter formato de elipse, e dão a probabilidade de cada ponto pertencer a cada grupo. O K-Médias pode ser visto como um caso particular do GMM, com grupos esféricos de mesma variância e em que cada ponto pertence a um único grupo.
 
 \begin{figure}[H]
   \centering
@@ -382,7 +382,7 @@ O método também é usado para agrupar documentos, resumir grandes bases de dad
 % ---------------------------------------------------------------
 \section{Uso em Python}
 
-Na prática, o algoritmo não é implementado à mão. Com a biblioteca scikit-learn~\cite{sklearn}, o exemplo da Seção~\ref{sec:exemplo} pode ser reproduzido assim:
+Na prática, o algoritmo não é implementado à mão. Com a biblioteca scikit-learn, o exemplo da Seção~\ref{sec:exemplo} pode ser reproduzido assim:
 
 \begin{lstlisting}
 import numpy as np
@@ -430,23 +430,11 @@ O K-Médias divide dados sem rótulo em $K$ grupos alternando dois passos simple
 % ---------------------------------------------------------------
 \begin{thebibliography}{9}
 
-\bibitem{kmeanspp}
-ARTHUR, D.; VASSILVITSKII, S. k-means++: the advantages of careful seeding. In: \textit{Proceedings of the 18th Annual ACM-SIAM Symposium on Discrete Algorithms}, p. 1027--1035, 2007.
+\bibitem{borges}
+BORGES, J. H. G. \textit{Algoritmo K-Means. Passo a passo, com animação e cálculos!} Videoaula (adaptação para o português da aula de S. Mirzaei). YouTube. Disponível em: \url{https://www.youtube.com/watch?v=KN44-5oXZ7w}. Acesso em: 17 dez. 2026.
 
-\bibitem{bishop}
-BISHOP, C. M. \textit{Pattern Recognition and Machine Learning}. New York: Springer, 2006. Cap. 9.
-
-\bibitem{geron}
-GÉRON, A. \textit{Mãos à Obra: Aprendizado de Máquina com Scikit-Learn, Keras e TensorFlow}. Rio de Janeiro: Alta Books, 2021. Cap. 9.
-
-\bibitem{lloyd}
-LLOYD, S. Least squares quantization in PCM. \textit{IEEE Transactions on Information Theory}, v. 28, n. 2, p. 129--137, 1982.
-
-\bibitem{silhueta}
-ROUSSEEUW, P. J. Silhouettes: a graphical aid to the interpretation and validation of cluster analysis. \textit{Journal of Computational and Applied Mathematics}, v. 20, p. 53--65, 1987.
-
-\bibitem{sklearn}
-SCIKIT-LEARN. \textit{Clustering: K-means}. Documentação. Disponível em: \url{https://scikit-learn.org/stable/modules/clustering.html\#k-means}.
+\bibitem{mirzaei}
+MIRZAEI, S. \textit{Unsupervised Learning: K-Mean Clustering}. Videoaula. California State Polytechnic University. YouTube. Disponível em: \url{https://www.youtube.com/watch?v=_S5tvagaQRU}. Acesso em: 17 dez. 2026.
 
 \end{thebibliography}
 

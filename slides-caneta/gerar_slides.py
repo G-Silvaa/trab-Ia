@@ -472,7 +472,7 @@ slide("resumo", f'''{titulo("Resumo")}
 </div>
 <p style="position:absolute;left:1200px;top:370px;width:560px;text-align:center;font-family:Caveat,cursive;font-size:112px;font-weight:700;line-height:1.1">Perguntas?</p>
 {svg(700, 340, volta(350, 170, 300, 130, LAR, 6), "Círculo à caneta em volta da palavra Perguntas", "left:1130px;top:262px")}
-<p class="peq" style="position:absolute;left:128px;top:800px;width:1664px;font-size:24px"><b>Referências:</b> Lloyd, S. Least squares quantization in PCM. IEEE Trans. Information Theory, 1982. · Arthur, D.; Vassilvitskii, S. k-means++: the advantages of careful seeding. SODA, 2007. · Documentação do scikit-learn: Clustering.</p>''',
+<p class="peq" style="position:absolute;left:128px;top:800px;width:1664px;font-size:24px"><b>Referências:</b> Mirzaei, S. <i>Unsupervised Learning: K-Mean Clustering</i>. California State Polytechnic University. Videoaula, YouTube. · Borges, J. H. G. <i>Algoritmo K-Means. Passo a passo, com animação e cálculos!</i> Adaptação em português, YouTube.</p>''',
 "Resumindo: o K-Médias junta dados parecidos sem ninguém dar a resposta antes. Ele mede a distância, vai para a média e repete até ninguém mudar de grupo. O K-means++ melhora o começo. O cotovelo e a silhueta ajudam a escolher o K. E é preciso cuidado com grupos não redondos, outliers e escalas diferentes. Obrigado! Alguma pergunta?")
 
 # abertura: o que e / fechamento: onde se usa
