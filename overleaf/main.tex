@@ -1,0 +1,453 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{icomma}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parskip}{0.4em}
+\setlist{itemsep=0.2em, topsep=0.3em}
+
+% Cores dos grupos no exemplo
+\definecolor{gA}{HTML}{2F6FDF}
+\definecolor{gB}{HTML}{D9480F}
+\definecolor{gC}{HTML}{2B9348}
+
+% Algoritmo em português
+\floatname{algorithm}{Algoritmo}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Saída:}}
+\algrenewcommand\algorithmicrepeat{\textbf{repita}}
+\algrenewcommand\algorithmicuntil{\textbf{até que}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicend{\textbf{fim}}
+
+% Código Python
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!60!black},
+  commentstyle=\color{gray},
+  stringstyle=\color{red!50!black},
+  frame=single,
+  rulecolor=\color{gray!40},
+  columns=fullflexible,
+  keepspaces=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {ã}{{\~a}}1 {õ}{{\~o}}1 {ç}{{\c{c}}}1 {ê}{{\^e}}1
+}
+
+\newcommand{\dist}[2]{\lVert #1 - #2 \rVert}
+
+\title{\textbf{K-Médias}\\[0.3em]\large Nota de aula sobre agrupamento não supervisionado}
+\author{José Genilton \and Aglis Silva\\[0.5em]
+\small Inteligência Artificial -- Prof.\ Amauri}
+\date{Dezembro de 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent Esta nota apresenta o algoritmo K-Médias (\textit{K-Means}), o método de agrupamento mais usado na prática. Começamos pelo problema que ele resolve, descrevemos o algoritmo e o executamos à mão em um conjunto de oito pontos. Em seguida discutimos a função que o método minimiza, por que ele sempre converge, a inicialização K-means++, a escolha do número de grupos, as limitações do método e algumas aplicações. Ao final há exercícios com respostas.
+\end{abstract}
+
+% ---------------------------------------------------------------
+\section{Introdução}
+
+Nos problemas de aprendizado supervisionado, como os resolvidos por regressão logística, árvores de decisão ou KNN, cada exemplo de treino vem acompanhado da resposta correta, o rótulo. Em muitas situações, porém, esse rótulo não existe. Uma loja conhece a frequência e o valor das compras de cada cliente, mas ninguém classificou esses clientes em perfis. Nesses casos recorremos ao aprendizado não supervisionado, em que o algoritmo procura sozinho alguma estrutura nos dados.
+
+A tarefa não supervisionada mais comum é o \emph{agrupamento} (\textit{clustering}): dividir os dados em grupos de modo que exemplos do mesmo grupo sejam parecidos entre si e diferentes dos exemplos dos outros grupos. O K-Médias faz isso dividindo $n$ pontos em $K$ grupos. Cada grupo é representado por um \emph{centroide}, que é a média dos pontos do grupo, e cada ponto pertence ao grupo do centroide mais próximo. O valor de $K$ é escolhido por quem usa o algoritmo.
+
+Vale notar que, apesar do nome parecido, o K-Médias não tem relação com o KNN (\textit{K-Nearest Neighbors}). O KNN é um classificador supervisionado, e o seu $K$ é o número de vizinhos consultados. No K-Médias, $K$ é o número de grupos, e nenhum rótulo é usado.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figuras/slide02_problema.png}
+  \caption{Pontos sem rótulo (à esquerda) e os grupos encontrados pelo K-Médias (à direita). Os centroides estão marcados com um X.}
+  \label{fig:problema}
+\end{figure}
+
+% ---------------------------------------------------------------
+\section{Distância entre pontos}
+
+Para dizer qual centroide está mais perto de um ponto, precisamos de uma medida de distância. Para dois pontos $a=(a_1,a_2)$ e $b=(b_1,b_2)$, as três medidas mais conhecidas estão na Tabela~\ref{tab:distancias}, aplicadas aos pontos $(8,4)$ e $(5,8)$.
+
+\begin{table}[H]
+  \centering
+  \caption{Três medidas de distância.}
+  \label{tab:distancias}
+  \begin{tabular}{lcc}
+    \toprule
+    Distância & Fórmula & Entre $(8,4)$ e $(5,8)$ \\
+    \midrule
+    Euclidiana & $\sqrt{(a_1-b_1)^2+(a_2-b_2)^2}$ & $\sqrt{3^2+4^2}=5$ \\
+    Manhattan  & $|a_1-b_1|+|a_2-b_2|$ & $3+4=7$ \\
+    Chebyshev  & $\max(|a_1-b_1|,\,|a_2-b_2|)$ & $\max(3,4)=4$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+O K-Médias usa a distância euclidiana. A escolha tem um motivo: a média de um conjunto de pontos é justamente o ponto que minimiza a soma das distâncias euclidianas ao quadrado até eles. Assim, atribuir cada ponto ao centroide mais próximo e depois mover o centroide para a média são dois passos que reduzem a mesma quantidade, como veremos na Seção~\ref{sec:objetivo}.
+
+% ---------------------------------------------------------------
+\section{O algoritmo}
+
+O algoritmo clássico foi proposto por Lloyd~\cite{lloyd} e alterna dois passos até que nenhum ponto mude de grupo (Algoritmo~\ref{alg:kmeans}). De forma resumida, cada ponto escolhe o centroide mais próximo e cada centroide vai para o meio dos seus pontos.
+
+\begin{algorithm}[H]
+\caption{K-Médias (algoritmo de Lloyd)}
+\label{alg:kmeans}
+\begin{algorithmic}[1]
+\Require pontos $x_1,\dots,x_n$ e número de grupos $K$
+\Ensure grupos $C_1,\dots,C_K$ e centroides $\mu_1,\dots,\mu_K$
+\State escolher $K$ centroides iniciais $\mu_1,\dots,\mu_K$ (por exemplo, sorteando $K$ pontos)
+\Repeat
+  \For{cada ponto $x_i$}
+    \State colocar $x_i$ no grupo $C_k$ cujo centroide $\mu_k$ está mais próximo \Comment{atribuição}
+  \EndFor
+  \For{cada grupo $C_k$}
+    \State $\mu_k \gets$ média dos pontos de $C_k$ \Comment{atualização}
+  \EndFor
+\Until{nenhum ponto mudar de grupo}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Exemplo resolvido}
+\label{sec:exemplo}
+
+Vamos executar o algoritmo nos oito pontos da Tabela~\ref{tab:pontos} com $K=3$. Os centroides iniciais foram sorteados entre os próprios pontos: $C_1=P_1=(2,10)$, $C_2=P_4=(5,8)$ e $C_3=P_7=(1,2)$.
+
+\begin{table}[H]
+  \centering
+  \caption{Pontos do exemplo.}
+  \label{tab:pontos}
+  \begin{tabular}{lcccccccc}
+    \toprule
+    Ponto & $P_1$ & $P_2$ & $P_3$ & $P_4$ & $P_5$ & $P_6$ & $P_7$ & $P_8$ \\
+    \midrule
+    $x$ & 2 & 2 & 8 & 5 & 7 & 6 & 1 & 4 \\
+    $y$ & 10 & 5 & 4 & 8 & 5 & 4 & 2 & 9 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Iteração 1, atribuição.} Calculamos a distância de cada ponto a cada centroide. De $P_3=(8,4)$ até $C_1=(2,10)$, por exemplo,
+\[
+  \sqrt{(2-8)^2+(10-4)^2}=\sqrt{36+36}=\sqrt{72}\approx 8,49.
+\]
+Fazendo o mesmo para todos os pares, obtemos a Tabela~\ref{tab:iter1}. Cada ponto vai para o grupo de menor distância.
+
+\begin{table}[H]
+  \centering
+  \caption{Distâncias na primeira iteração. Em negrito, a menor distância de cada ponto.}
+  \label{tab:iter1}
+  \begin{tabular}{lcccccccc}
+    \toprule
+    & $P_1$ & $P_2$ & $P_3$ & $P_4$ & $P_5$ & $P_6$ & $P_7$ & $P_8$ \\
+    \midrule
+    até $C_1$ & \textbf{0,00} & 5,00 & 8,49 & 3,61 & 7,07 & 7,21 & 8,06 & 2,24 \\
+    até $C_2$ & 3,61 & 4,24 & \textbf{5,00} & \textbf{0,00} & \textbf{3,61} & \textbf{4,12} & 7,21 & \textbf{1,41} \\
+    até $C_3$ & 8,06 & \textbf{3,16} & 7,28 & 7,21 & 6,71 & 5,39 & \textbf{0,00} & 7,62 \\
+    \midrule
+    Grupo & $C_1$ & $C_3$ & $C_2$ & $C_2$ & $C_2$ & $C_2$ & $C_3$ & $C_2$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Iteração 1, atualização.} Cada centroide passa a ser a média dos pontos do seu grupo. O centroide $C_2$ ficou com $P_3$, $P_4$, $P_5$, $P_6$ e $P_8$, então
+\[
+  x=\frac{8+5+7+6+4}{5}=6, \qquad y=\frac{4+8+5+4+9}{5}=6,
+\]
+e o novo $C_2$ é $(6,6)$. O centroide $C_3$ ficou com $P_2$ e $P_7$ e vai para $(1,5;\ 3,5)$. O centroide $C_1$ ficou apenas com $P_1$ e continua em $(2,10)$.
+
+\paragraph{Iterações seguintes.} Os dois passos se repetem com os novos centroides. Na segunda iteração, $C_2$ se afastou de $P_8$ (a distância passou de 1,41 para 3,61), e $P_8$ muda para o grupo de $C_1$. Na terceira, pelo mesmo motivo, $P_4$ passa de $C_2$ para $C_1$. Na quarta, nenhum ponto muda e o algoritmo termina. A Tabela~\ref{tab:resumo} resume o processo. A última coluna, a inércia $J$, é definida na Seção~\ref{sec:objetivo}.
+
+\begin{table}[H]
+  \centering
+  \caption{Centroides usados na atribuição de cada iteração.}
+  \label{tab:resumo}
+  \begin{tabular}{cccclc}
+    \toprule
+    Iteração & $C_1$ & $C_2$ & $C_3$ & Mudança & $J$ \\
+    \midrule
+    1 & $(2;\ 10)$    & $(5;\ 8)$      & $(1;\ 2)$     & primeira atribuição & 67,00 \\
+    2 & $(2;\ 10)$    & $(6;\ 6)$      & $(1,5;\ 3,5)$ & $P_8$ vai para $C_1$ & 29,00 \\
+    3 & $(3;\ 9,5)$   & $(6,5;\ 5,25)$ & $(1,5;\ 3,5)$ & $P_4$ vai para $C_1$ & 19,69 \\
+    4 & $(3,67;\ 9)$  & $(7;\ 4,33)$   & $(1,5;\ 3,5)$ & nenhuma & 14,33 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Os grupos finais são $\{P_1,P_4,P_8\}$, $\{P_3,P_5,P_6\}$ e $\{P_2,P_7\}$, mostrados na Figura~\ref{fig:exemplo}.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=0.5cm,y=0.36cm]
+    % painel da esquerda: início
+    \draw[gray!50] (0,0) rectangle (9,11);
+    \node[above] at (4.5,11) {\small Centroides iniciais};
+    \foreach \x/\y/\n in {2/10/1,2/5/2,8/4/3,5/8/4,7/5/5,6/4/6,1/2/7,4/9/8}{
+      \fill[gray] (\x,\y) circle (3pt);
+      \node[right,font=\scriptsize] at (\x+0.15,\y) {$P_{\n}$};
+    }
+    \foreach \x/\y/\c in {2/10/gA,5/8/gB,1/2/gC}{
+      \draw[\c,line width=1.4pt] (\x-0.3,\y-0.42) -- (\x+0.3,\y+0.42) (\x-0.3,\y+0.42) -- (\x+0.3,\y-0.42);
+    }
+  \end{tikzpicture}
+  \hspace{1.2cm}
+  \begin{tikzpicture}[x=0.5cm,y=0.36cm]
+    % painel da direita: final
+    \draw[gray!50] (0,0) rectangle (9,11);
+    \node[above] at (4.5,11) {\small Grupos finais};
+    \foreach \x/\y/\n/\c in {2/10/1/gA,5/8/4/gA,4/9/8/gA,8/4/3/gB,7/5/5/gB,6/4/6/gB,2/5/2/gC,1/2/7/gC}{
+      \fill[\c] (\x,\y) circle (3pt);
+      \node[right,font=\scriptsize] at (\x+0.15,\y) {$P_{\n}$};
+    }
+    \foreach \x/\y/\c in {3.67/9/gA,7/4.33/gB,1.5/3.5/gC}{
+      \draw[\c,line width=1.4pt] (\x-0.3,\y-0.42) -- (\x+0.3,\y+0.42) (\x-0.3,\y+0.42) -- (\x+0.3,\y-0.42);
+    }
+  \end{tikzpicture}
+  \caption{Exemplo resolvido. À esquerda, os pontos e os centroides sorteados; à direita, os três grupos após a convergência. Os centroides estão marcados com X.}
+  \label{fig:exemplo}
+\end{figure}
+
+O comportamento é o mesmo em conjuntos maiores. Na Figura~\ref{fig:iteracoes}, os centroides começam todos em um canto e, a cada iteração, se deslocam em direção aos grupos até se estabilizarem. Uma versão interativa, em que se pode avançar passo a passo e mudar o número de pontos e de grupos, está disponível em \url{https://trab-ia-site.vercel.app}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figuras/slide06_passo_a_passo.png}
+  \caption{Iterações do K-Médias em um conjunto com três grupos.}
+  \label{fig:iteracoes}
+\end{figure}
+
+% ---------------------------------------------------------------
+\section{Função objetivo e convergência}
+\label{sec:objetivo}
+
+O K-Médias procura os grupos que minimizam a \emph{inércia}, também chamada de soma dos quadrados dentro dos grupos:
+\begin{equation}
+  J=\sum_{k=1}^{K}\ \sum_{x\in C_k}\dist{x}{\mu_k}^2 .
+  \label{eq:inercia}
+\end{equation}
+Para cada ponto, toma-se a distância até o centroide do seu grupo, eleva-se ao quadrado e soma-se tudo. Quanto menor $J$, mais compactos são os grupos.
+
+Nenhum dos dois passos do algoritmo aumenta $J$. Na atribuição, um ponto só troca de grupo se o novo centroide estiver mais perto, o que reduz a sua parcela na soma. Na atualização, a média é o ponto que minimiza a soma das distâncias ao quadrado de um conjunto, de modo que mover o centroide para a média também não aumenta $J$. No exemplo, $J$ caiu de 67,00 para 29,00, 19,69 e 14,33 (Tabela~\ref{tab:resumo}). Como $J$ nunca aumenta e existe um número finito de maneiras de dividir $n$ pontos em $K$ grupos, o algoritmo sempre termina.
+
+Isso não significa que ele encontre a melhor divisão. O K-Médias para em um \emph{mínimo local}, isto é, um agrupamento que nenhum dos dois passos consegue melhorar, mas que pode ser bem pior que o ótimo. Encontrar o mínimo global é um problema NP-difícil, e o resultado depende de onde os centroides começam.
+
+Quanto ao custo, cada iteração calcula a distância de $n$ pontos a $K$ centroides em $d$ dimensões, o que custa $O(nKd)$. Com $t$ iterações, o total é $O(nKdt)$. O custo cresce linearmente com $n$ e, na prática, $t$ costuma ser pequeno, por isso o método é rápido mesmo em bases grandes.
+
+% ---------------------------------------------------------------
+\section{Inicialização e K-means++}
+
+Se, no exemplo da Seção~\ref{sec:exemplo}, o sorteio tivesse escolhido $P_1$, $P_4$ e $P_8$, três pontos vizinhos na parte de cima do plano, o algoritmo convergiria em três iterações para os grupos $\{P_1\}$, $\{P_4,P_8\}$ e $\{P_2,P_3,P_5,P_6,P_7\}$. Dois centroides dividiriam os pontos de cima, e um só ficaria com todos os de baixo. A inércia final seria 45,80, contra 14,33 do exemplo. As duas execuções convergiram, mas uma chegou a um resultado muito pior. A Figura~\ref{fig:inicializacao} mostra a mesma situação em um conjunto maior.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figuras/slide08_inicializacao.png}
+  \caption{Inicialização ruim, que divide um grupo ao meio e junta outros dois (inércia 5.938), comparada com a inicialização K-means++ (inércia 1.136).}
+  \label{fig:inicializacao}
+\end{figure}
+
+O K-means++~\cite{kmeanspp} altera apenas a escolha dos centroides iniciais, de forma que eles tendam a ficar espalhados. O primeiro centroide é sorteado ao acaso entre os pontos. Para escolher cada um dos seguintes, calcula-se, para todo ponto, o quadrado $D^2$ da distância até o centroide mais próximo já escolhido, e sorteia-se o próximo centroide com probabilidade proporcional a $D^2$. Depois de escolhidos os $K$ centroides, o algoritmo segue normalmente.
+
+Nos oito pontos do exemplo, suponha que o primeiro sorteado seja $P_1$. A soma dos $D^2$ é 282, e as chances de cada ponto ser o segundo centroide estão na Tabela~\ref{tab:pp1}. A de $P_3$, por exemplo, é $72/282\approx 25,5\%$.
+
+\begin{table}[H]
+  \centering
+  \caption{Escolha do segundo centroide, com $P_1$ já escolhido.}
+  \label{tab:pp1}
+  \begin{tabular}{lcccccccc}
+    \toprule
+    & $P_1$ & $P_2$ & $P_3$ & $P_4$ & $P_5$ & $P_6$ & $P_7$ & $P_8$ \\
+    \midrule
+    $D^2$ & 0 & 25 & 72 & 13 & 50 & 52 & 65 & 5 \\
+    Chance (\%) & -- & 8,9 & 25,5 & 4,6 & 17,7 & 18,4 & 23,0 & 1,8 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Se o sorteado for $P_3$, o mais provável, cada ponto passa a usar a distância até o mais próximo entre $P_1$ e $P_3$ (Tabela~\ref{tab:pp2}). Os pontos $P_5$ e $P_6$, que tinham boas chances antes, agora quase não têm, porque estão perto de $P_3$. Já $P_7$, o mais distante dos dois, fica com $53/102\approx 52\%$.
+
+\begin{table}[H]
+  \centering
+  \caption{Escolha do terceiro centroide, com $P_1$ e $P_3$ já escolhidos.}
+  \label{tab:pp2}
+  \begin{tabular}{lcccccccc}
+    \toprule
+    & $P_1$ & $P_2$ & $P_3$ & $P_4$ & $P_5$ & $P_6$ & $P_7$ & $P_8$ \\
+    \midrule
+    $D^2$ & 0 & 25 & 0 & 13 & 2 & 4 & 53 & 5 \\
+    Chance (\%) & -- & 24,5 & -- & 12,7 & 2,0 & 3,9 & 52,0 & 4,9 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Partindo de $P_1$, $P_3$ e $P_7$, um em cada região do plano, o algoritmo chega aos mesmos grupos do exemplo em duas iterações, em vez de quatro. Testando todos os inícios possíveis nesses oito pontos, o sorteio simples chega ao melhor agrupamento em cerca de 82\% dos casos, e o K-means++ em cerca de 92\%. Como o K-means++ continua sendo um sorteio, é comum também rodar o algoritmo várias vezes e ficar com a execução de menor inércia. No scikit-learn~\cite{sklearn}, o K-means++ é a inicialização padrão, e o número de execuções é definido pelo parâmetro \texttt{n\_init}.
+
+% ---------------------------------------------------------------
+\section{Escolha do número de grupos}
+
+O valor de $K$ precisa ser definido antes de rodar o algoritmo, e não adianta escolher aquele com a menor inércia: $J$ sempre diminui quando $K$ aumenta e chega a zero quando cada ponto é o seu próprio grupo. Os dois critérios mais usados são o método do cotovelo e o coeficiente de silhueta.
+
+No \emph{método do cotovelo}, o algoritmo é executado para vários valores de $K$ e a inércia é traçada em função de $K$. A curva cai depressa enquanto $K$ é menor que o número natural de grupos e depois passa a cair devagar. Escolhe-se o $K$ no ponto de dobra da curva.
+
+O \emph{coeficiente de silhueta}~\cite{silhueta} avalia cada ponto individualmente. Sejam $a$ a distância média do ponto aos demais pontos do seu grupo e $b$ a distância média aos pontos do grupo vizinho mais próximo. A silhueta do ponto é
+\begin{equation}
+  s=\frac{b-a}{\max(a,b)} ,
+\end{equation}
+que varia de $-1$ a $1$. Valores próximos de 1 indicam um ponto bem dentro do seu grupo, valores próximos de 0 indicam um ponto na fronteira, e valores negativos sugerem que o ponto está no grupo errado. Calcula-se a média de $s$ sobre todos os pontos e escolhe-se o $K$ com a maior média.
+
+A Tabela~\ref{tab:escolhak} mostra os dois critérios para os oito pontos do exemplo, usando o melhor agrupamento obtido para cada $K$. A inércia cai bastante até $K=3$ e pouco depois disso, e a silhueta é máxima em $K=3$. Os dois critérios concordam. A Figura~\ref{fig:escolhak} mostra o mesmo procedimento em um conjunto gerado com quatro grupos, em que ambos indicam $K=4$.
+
+\begin{table}[H]
+  \centering
+  \caption{Inércia e silhueta média para os oito pontos do exemplo.}
+  \label{tab:escolhak}
+  \begin{tabular}{lccccc}
+    \toprule
+    $K$ & 1 & 2 & 3 & 4 & 5 \\
+    \midrule
+    Inércia & 100,75 & 51,47 & 14,33 & 8,67 & 3,67 \\
+    Silhueta média & -- & 0,39 & \textbf{0,57} & 0,47 & 0,37 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figuras/slide09_escolha_k.png}
+  \caption{Método do cotovelo e coeficiente de silhueta em um conjunto com quatro grupos.}
+  \label{fig:escolhak}
+\end{figure}
+
+% ---------------------------------------------------------------
+\section{Limitações e alternativas}
+
+Como cada ponto vai para o centroide mais próximo, a fronteira entre dois grupos é sempre uma reta (em mais dimensões, um hiperplano). Por isso o K-Médias funciona bem com grupos compactos, aproximadamente esféricos e de tamanhos parecidos, mas divide de forma errada dados em formato de lua, de anel ou grupos muito alongados (Figura~\ref{fig:limitacoes}).
+
+O uso da média também torna o método sensível a \textit{outliers}: um único ponto muito distante puxa o centroide para longe do grupo. Nesses casos pode-se remover os \textit{outliers} antes do agrupamento ou usar a mediana no lugar da média, como faz o K-Medianas.
+
+Outro cuidado é a escala das variáveis. Considere duas pessoas, uma com 20 anos e renda de R\$~2.000 e outra com 60 anos e renda de R\$~2.100. A distância entre elas é $\sqrt{40^2+100^2}\approx 107,70$, e a diferença de R\$~100 pesa mais que a de 40 anos de idade, apenas porque a renda é medida em números maiores. Por isso as variáveis devem ser normalizadas antes de rodar o algoritmo, por exemplo subtraindo a média e dividindo pelo desvio padrão. Por fim, como já discutido, o número de grupos precisa ser fixado com antecedência.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figuras/slide10_limitacoes.png}
+  \caption{Situações em que o K-Médias falha: grupos não convexos, grupos alongados e presença de \textit{outliers}.}
+  \label{fig:limitacoes}
+\end{figure}
+
+Para esses casos há outros métodos (Figura~\ref{fig:alternativas}). O DBSCAN agrupa pontos que estão em regiões densas: encontra grupos de qualquer formato, não precisa de $K$ e marca pontos isolados como ruído. Os modelos de mistura de gaussianas (GMM) representam cada grupo como uma distribuição gaussiana, que pode ter formato de elipse, e dão a probabilidade de cada ponto pertencer a cada grupo. O K-Médias pode ser visto como um caso particular do GMM, com grupos esféricos de mesma variância e em que cada ponto pertence a um único grupo~\cite{bishop}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figuras/slide11_alternativas.png}
+  \caption{DBSCAN e GMM aplicados aos casos em que o K-Médias falha.}
+  \label{fig:alternativas}
+\end{figure}
+
+% ---------------------------------------------------------------
+\section{Aplicações}
+
+Um uso comum é a segmentação de clientes. Cada cliente é descrito por variáveis como frequência de compra e valor gasto; depois de normalizá-las, o K-Médias separa os clientes em perfis, e a empresa pode tratar cada perfil de forma diferente. Os perfis não são definidos antes: o algoritmo os encontra, e a interpretação é feita depois, olhando os centroides.
+
+Outra aplicação é a compressão de imagens por quantização de cores. Cada pixel de uma imagem colorida tem três valores (vermelho, verde e azul) e pode ser tratado como um ponto em três dimensões. Rodando o K-Médias sobre todos os pixels, os $K$ centroides são as $K$ cores que melhor representam a imagem, e cada pixel é substituído pela cor do seu centroide. Na Figura~\ref{fig:compressao}, uma foto com 96.615 cores diferentes foi reduzida a 2, 8 e 16 cores. Com 16 cores a imagem continua reconhecível, e cada pixel pode ser armazenado com 4 bits em vez de 24, mais uma tabela com as 16 cores.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figuras/slide12_compressao.png}
+  \caption{Quantização de cores com K-Médias para $K=2$, $8$ e $16$.}
+  \label{fig:compressao}
+\end{figure}
+
+O método também é usado para agrupar documentos, resumir grandes bases de dados pelos centroides, criar novas variáveis para outros modelos (o grupo de cada exemplo vira uma característica) e para inicializar métodos mais complexos, como o próprio GMM.
+
+% ---------------------------------------------------------------
+\section{Uso em Python}
+
+Na prática, o algoritmo não é implementado à mão. Com a biblioteca scikit-learn~\cite{sklearn}, o exemplo da Seção~\ref{sec:exemplo} pode ser reproduzido assim:
+
+\begin{lstlisting}
+import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+X = np.array([[2, 10], [2, 5], [8, 4], [5, 8],
+              [7, 5], [6, 4], [1, 2], [4, 9]])
+
+modelo = KMeans(n_clusters=3, init="k-means++", n_init=10, random_state=0)
+grupos = modelo.fit_predict(X)
+
+print(grupos)                       # grupo de cada ponto
+print(modelo.cluster_centers_)      # centroides
+print(modelo.inertia_)              # inércia: 14,33
+print(silhouette_score(X, grupos))  # silhueta média: 0,57
+\end{lstlisting}
+
+Com dados reais, convém normalizar as variáveis antes (por exemplo, com \texttt{StandardScaler}) e comparar vários valores de $K$ pelo cotovelo e pela silhueta.
+
+% ---------------------------------------------------------------
+\section{Considerações finais}
+
+O K-Médias divide dados sem rótulo em $K$ grupos alternando dois passos simples: atribuir cada ponto ao centroide mais próximo e mover cada centroide para a média do seu grupo. O método minimiza a inércia e sempre converge, mas para um mínimo local, e por isso a inicialização importa; o K-means++ e as execuções repetidas reduzem esse problema. O número de grupos é escolhido pelo usuário, com o apoio do método do cotovelo e da silhueta. O algoritmo é rápido e fácil de interpretar, mas pressupõe grupos compactos e é sensível a \textit{outliers} e à escala das variáveis. Quando essas condições não valem, métodos como DBSCAN e GMM costumam ser mais adequados.
+
+% ---------------------------------------------------------------
+\section*{Exercícios}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item Considere os pontos $A=(1,1)$, $B=(2,1)$, $C=(4,3)$ e $D=(5,4)$, com $K=2$ e centroides iniciais $C_1=A$ e $C_2=D$. Execute o K-Médias até a convergência e informe os grupos, os centroides finais e a inércia.
+  \item Por que não se deve escolher $K$ como o valor que dá a menor inércia?
+  \item Uma base de clientes tem as colunas idade (de 18 a 80 anos) e renda mensal (de R\$~1.000 a R\$~30.000). O que acontece se o K-Médias for aplicado diretamente a essas colunas? O que deve ser feito antes?
+  \item No K-means++, por que o próximo centroide é sorteado com probabilidade proporcional a $D^2$, em vez de ser sempre o ponto mais distante?
+\end{enumerate}
+
+\subsection*{Respostas}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item Na primeira atribuição, $A$ e $B$ ficam com $C_1$ (distâncias 0 e 1, contra 5 e 4,24 até $C_2$), e $C$ e $D$ ficam com $C_2$ (1,41 e 0, contra 3,61 e 5 até $C_1$). Os novos centroides são $(1,5;\ 1)$ e $(4,5;\ 3,5)$. Na iteração seguinte nenhum ponto muda de grupo. Os grupos são $\{A,B\}$ e $\{C,D\}$, e a inércia é $0,25+0,25+0,5+0,5=1,5$.
+  \item Porque a inércia sempre diminui quando $K$ aumenta e chega a zero quando cada ponto forma um grupo sozinho, o que não tem utilidade. Procura-se o ponto em que a queda fica pequena (cotovelo) ou o $K$ de maior silhueta.
+  \item Como a renda varia em milhares e a idade em dezenas, a distância seria dominada pela renda e a idade seria praticamente ignorada. As colunas devem ser normalizadas antes do agrupamento.
+  \item Escolher sempre o ponto mais distante tornaria o método muito sensível a \textit{outliers}, pois um ponto isolado seria sempre escolhido. O sorteio proporcional a $D^2$ favorece pontos distantes, mas um grupo distante com muitos pontos acumula mais chance do que um único ponto isolado.
+\end{enumerate}
+
+% ---------------------------------------------------------------
+\begin{thebibliography}{9}
+
+\bibitem{kmeanspp}
+ARTHUR, D.; VASSILVITSKII, S. k-means++: the advantages of careful seeding. In: \textit{Proceedings of the 18th Annual ACM-SIAM Symposium on Discrete Algorithms}, p. 1027--1035, 2007.
+
+\bibitem{bishop}
+BISHOP, C. M. \textit{Pattern Recognition and Machine Learning}. New York: Springer, 2006. Cap. 9.
+
+\bibitem{geron}
+GÉRON, A. \textit{Mãos à Obra: Aprendizado de Máquina com Scikit-Learn, Keras e TensorFlow}. Rio de Janeiro: Alta Books, 2021. Cap. 9.
+
+\bibitem{lloyd}
+LLOYD, S. Least squares quantization in PCM. \textit{IEEE Transactions on Information Theory}, v. 28, n. 2, p. 129--137, 1982.
+
+\bibitem{silhueta}
+ROUSSEEUW, P. J. Silhouettes: a graphical aid to the interpretation and validation of cluster analysis. \textit{Journal of Computational and Applied Mathematics}, v. 20, p. 53--65, 1987.
+
+\bibitem{sklearn}
+SCIKIT-LEARN. \textit{Clustering: K-means}. Documentação. Disponível em: \url{https://scikit-learn.org/stable/modules/clustering.html\#k-means}.
+
+\end{thebibliography}
+
+\end{document}

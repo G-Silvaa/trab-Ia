@@ -18,7 +18,9 @@ Apresentação sobre o algoritmo **K-Médias (K-Means)** para a nota 4 da discip
 
 | Caminho | O que é |
 |---|---|
-| [`nota-de-aula.pdf`](nota-de-aula.pdf) | Relatório em formato de nota de aula (PDF para entregar) |
+| [`overleaf/`](overleaf/) | Relatório em LaTeX (`main.tex` + figuras) para compilar no Overleaf |
+| [`relatorio-overleaf.zip`](relatorio-overleaf.zip) | A pasta `overleaf/` compactada, para subir no Overleaf em *New Project > Upload Project* |
+| [`nota-de-aula.pdf`](nota-de-aula.pdf) | Versão do relatório em HTML/PDF |
 | [`nota-de-aula.html`](nota-de-aula.html) | Código-fonte da nota de aula (o PDF é gerado a partir dele pelo Chrome) |
 | [`relatorio.md`](relatorio.md) | Primeira versão do relatório, mais curta |
 | [`gerar_figuras.py`](gerar_figuras.py) | Script que gera todas as figuras da apresentação e do relatório |
