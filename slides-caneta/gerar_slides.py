@@ -60,7 +60,6 @@ slide("capa", f'''<div style="position:absolute;left:128px;top:300px;width:900px
 <h1>K-Médias</h1>
 <p class="sub">Agrupamento não supervisionado</p>
 <p class="corpo">José Genilton · Aglis Silva</p>
-<p class="peq">18 de dezembro de 2026</p>
 </div>
 {svg(700, 720, g, "Desenho à caneta: três grupos de pontos, azul, vermelho e verde, cada um circulado e com um X no centroide", "left:1090px;top:180px")}''',
 "Olá, pessoal! Nosso tema é o K-Médias, ou K-Means: um algoritmo que junta dados parecidos em K grupos sem que ninguém diga antes qual é o grupo de cada um.")
