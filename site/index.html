@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>K-Médias passo a passo</title>
+<title>Simulador K-Médias</title>
 <meta name="claude:search" content="Simulador animado do algoritmo K-Médias (K-Means) em português, no estilo de uma aula passo a passo. A pessoa clica em Passo e vê os centros dos clusters aparecerem em posições aleatórias, as linhas de distância de cada ponto ao centro mais próximo, os pontos sendo pintados e os centros deslizando até a média até convergir. Tem botões grandes de Reiniciar, Voltar e Passo, escolha de quantidade de pontos, K, embaralhar, e uma tabela opcional com as contas da distância euclidiana.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
@@ -68,7 +68,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{o
 </style>
 </head>
 <body>
-<header><h1>K-Médias passo a passo</h1></header>
+<header><h1>Simulador K-Médias</h1></header>
 <main>
 <div class="cfg">
 <label for="n">Pontos <input id="n" type="number" inputmode="numeric" min="2" max="300" value="8"></label>
@@ -78,7 +78,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{o
 <button class="sm" id="auto" aria-pressed="false">Automático</button>
 </div>
 <div class="stage"><div class="plot"><svg id="svg" viewBox="0 0 600 600" role="img" aria-label="Plano com os pontos de dados, os centros dos clusters e as linhas até o centro mais próximo"><g id="gG"></g><g id="gL"></g><g id="gP"></g><g id="gC"></g></svg></div><div id="side" aria-label="Quantidade de pontos em cada cluster"></div></div>
-<p id="cap" aria-live="polite"></p>
+<p id="cap" aria-live="polite" hidden></p>
 <div style="text-align:center"><button class="sm" id="tog" aria-expanded="false">Mostrar contas</button></div>
 <div class="box" id="det" hidden></div>
 </main>
