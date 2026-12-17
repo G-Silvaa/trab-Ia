@@ -100,5 +100,6 @@ Todas as figuras deste relatório foram geradas pela equipe com o script `gerar_
 
 ## Referências
 
-- BORGES, J. H. G. *Algoritmo K-Means. Passo a passo, com animação e cálculos!* Videoaula (adaptação para o português da aula de S. Mirzaei). YouTube. Disponível em: https://www.youtube.com/watch?v=KN44-5oXZ7w. Acesso em: 17 dez. 2026.
+- ARTHUR, D.; VASSILVITSKII, S. k-means++: the advantages of careful seeding. In: *Proceedings of the 18th Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)*. New Orleans: SIAM, 2007. p. 1027–1035.
 - MIRZAEI, S. *Unsupervised Learning: K-Mean Clustering*. Videoaula. California State Polytechnic University. YouTube. Disponível em: https://www.youtube.com/watch?v=_S5tvagaQRU. Acesso em: 17 dez. 2026.
+- SCIKIT-LEARN. *Clustering: K-means*. Documentação oficial. Disponível em: https://scikit-learn.org/stable/modules/clustering.html#k-means. Acesso em: 17 dez. 2026.
