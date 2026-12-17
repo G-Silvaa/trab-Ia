@@ -57,7 +57,6 @@ for (cx, cy), cor in zip([(190,200),(520,230),(330,540)], COR):
         g += bola(cx+r*math.cos(a), cy+r*.85*math.sin(a), 11, cor)
     g += xis(cx, cy, cor, 22) + volta(cx, cy, 150, 130, cor, 5)
 slide("capa", f'''<div style="position:absolute;left:128px;top:300px;width:900px;display:flex;flex-direction:column;gap:28px">
-<p class="peq">Inteligência Artificial · Prof. Amauri</p>
 <h1>K-Médias</h1>
 <p class="sub">Agrupamento não supervisionado</p>
 <p class="corpo">José Genilton · Aglis Silva</p>
